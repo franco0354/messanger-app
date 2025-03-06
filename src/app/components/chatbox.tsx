@@ -1,38 +1,75 @@
-import { useState } from 'react';
+"use client"
 import { FiSend, FiPaperclip } from 'react-icons/fi';
-
+import { getAuth} from "firebase/auth";
+import { getDatabase, ref, push, onValue, child } from "firebase/database";
+import '@/lib/firebase'
+import { useEffect, useState } from "react";
 export default function ChatBox() {
+    const [data, setData] = useState<any[]>([])
     const [message, setMessage] = useState('');
+    const auth = getAuth();
+    const user = auth.currentUser;
+    const username = user?.email?.replace("@gmail.com", "");
+    useEffect(() => {
+        if (user) {
+            console.log("User is signed in.");
+          } else {
+            console.log("No user is signed in.");
+          }
+    }, [auth]);
 
     const handleSendMessage = () => {
-        if (message.trim()) {
-            // Handle sending message here
-            console.log('Sending message:', message);
-            setMessage('');
-        }
+        const db = getDatabase();
+        push(ref(db, 'users/messages'), {
+          message: message,
+          username: username
+        })
+        .then(() => {
+          console.log("Message sent successfully!");
+          setMessage('');
+        })
+        .catch((error) => {
+          console.log("Message sending failed!", error);
+        });
     };
+    useEffect(() => {
+        const dbRef = ref(getDatabase());
+        onValue(child(dbRef, `users/messages`), (snapshot) => {
+            if (snapshot.exists()) {
+                const data = snapshot.val()
+                const users = Object.keys(data).map((key) => ({
+                    id: key,
+                    message: data[key].message,
+                    username: data[key].username
+                }))
+                setData(users)
+                console.log(users)  
+            } else {
+                console.log("No data available");
+            }
+        });
+    }, []);
 
     return (
         <div className="flex-1 flex flex-col h-screen relative bg-gray-50">
-         
+
             <div className="flex-1 overflow-y-auto p-4">
-             
+
                 <div className="space-y-4 pt-20">
-                
-                    <div className="flex  justify-start">
-                        <div className="bg-white rounded-lg p-3 max-w-[70%] shadow-sm">
-                            <p className="text-gray-800">Hello! How are you?</p>
+                    {data.map((item) => (
+                        <div key={item.id} className= {item.username === username ? "flex justify-end" : "flex justify-start"}>
+                            <div className={item.username === username ? "bg-blue-500 text-white rounded-lg p-3 max-w-[70%] shadow-sm" : "bg-white text-gray-800 rounded-lg p-3 max-w-[70%] shadow-sm"}>
+                                <p>{item.message}</p>
+                            </div>
                         </div>
-                    </div>
-                    <div className="flex justify-end">
-                        <div className="bg-blue-500 text-white rounded-lg p-3 max-w-[70%] shadow-sm">
-                            <p>I'm doing great, thanks!</p>
-                        </div>
-                    </div>
+                    ))}
+
+                   
                 </div>
+
             </div>
 
-         
+
             <div className="border-t bg-white p-4">
                 <div className="flex items-center gap-2 max-w-4xl mx-auto">
                     <button className="p-2 hover:bg-gray-100 rounded-full transition-colors">

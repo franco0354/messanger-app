@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import '../firebaseSDK'
+import '@/lib/firebase';
 import { getDatabase, ref, child, onValue } from "firebase/database";
 
 export default function ChatSidebar() {
@@ -16,7 +16,7 @@ export default function ChatSidebar() {
                     username: data[key].username
                 }))
                 setUsers(users)
-                console.log(users)
+            /*     console.log(users) */
             } else {
                 console.log("No data available");
             }
