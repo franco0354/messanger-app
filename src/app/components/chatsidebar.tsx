@@ -1,15 +1,24 @@
 import { useEffect, useState } from 'react';
 import '@/lib/firebase';
 import { getDatabase, ref, child, onValue } from "firebase/database";
+import Image from 'next/image';
+
+interface User {
+    id: string;
+    email: string;
+    photoURL: string;
+    username: string;
+}
 
 export default function ChatSidebar() {
-    const [users, setUsers] = useState<any[]>([])
+    const [users, setUsers] = useState<User[]>([])
+
     useEffect(() => {
         const dbRef = ref(getDatabase());
         onValue(child(dbRef, `users/`), (snapshot) => {
             if (snapshot.exists()) {
                 const data = snapshot.val()
-                const users = Object.keys(data).map((key) => ({
+                const users: User[] = Object.keys(data).map((key) => ({
                     id: key,
                     email: data[key].email,
                     photoURL: data[key].profile_picture,
@@ -28,7 +37,13 @@ export default function ChatSidebar() {
             <h1 className="text-2xl pt-22 mb-2 font-bold text-center text-slate-500">Online</h1>
             {users.map((user) => (
                 <div key={user.id} className='flex items-center p-3 shadow gap-2'>
-                    <img src={user.photoURL} alt={user.username} className="w-10 h-10 rounded-full" />
+                    <Image 
+                        src={user.photoURL} 
+                        alt={`${user.username}'s profile`}
+                        width={40}
+                        height={40}
+                        className="rounded-full"
+                    />
                     <div className='flex flex-col'>
                         <p className='text-sm font-bold'>{user.username}</p>
                         <p className='text-xs text-gray-500'>{user.email}</p>
