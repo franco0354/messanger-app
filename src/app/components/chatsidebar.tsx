@@ -33,7 +33,7 @@ export default function ChatSidebar() {
     }, []);
 
     return (
-        <div className=" ">
+        <div className=" hidden sm:block">
          
             <div className='overflow-y-auto '>
                 {users.map((user) => (

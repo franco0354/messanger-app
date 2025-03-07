@@ -113,9 +113,9 @@ export default function ChatBox() {
                 )}
                 <div>
                   {item.message && (
-                    <div className={`rounded-lg p-3 shadow-sm ${item.username === username ? "bg-blue-500 text-white" : "bg-gray-200 text-gray-800"}`}>
-                      <p>{item.message}</p>
-                    </div>
+                  <div className={`rounded-lg p-3 shadow-sm max-w-xs sm:max-w-md md:max-w-lg lg:max-w-xl ${item.username === username ? "bg-blue-500 text-white" : "bg-gray-200 text-gray-800"}`}>
+                  <p className="break-words">{item.message}</p>
+                </div>
                   )}
                   {item.imageUrl && (
                     <Image src={item.imageUrl} alt="Uploaded image" width={100} height={100} className="mt-2 rounded-lg" />
@@ -139,7 +139,12 @@ export default function ChatBox() {
             <input type="file" className="hidden" onChange={(e) => setFile(e.target.files?.[0] || null)} />
           </label>
 
-          {/* Message Input */}
+          {file && (
+            <div className="flex items-center gap-2">
+              <p className="text-sm text-gray-500">{file.name}</p>
+              <button className="text-sm text-red-500" onClick={() => setFile(null)}>Remove</button>
+            </div>
+          )}
           <textarea
             value={message}
             onChange={(e) => setMessage(e.target.value)}
@@ -149,6 +154,7 @@ export default function ChatBox() {
                 handleSendMessage();
               }
             }}
+
             placeholder="Type a message..."
             className="flex-1 resize-none rounded-lg border border-gray-200 p-2 focus:outline-none focus:ring-2 focus:ring-blue-400 max-h-32"
             rows={1}
