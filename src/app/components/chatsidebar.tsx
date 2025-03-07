@@ -35,11 +35,11 @@ export default function ChatSidebar() {
     return (
         <div className=" ">
          
-            <div className='overflow-y-auto'>
+            <div className='overflow-y-auto '>
                 {users.map((user) => (
-                    <div>
+                    <div key={user.id}>
                         {user.username ?
-                            <div key={user.id} className='shadow flex items-center p-3 gap-2'>
+                            <div className='shadow flex items-center p-3 gap-2'>
                                 <Image
                                     src={user.photoURL}
                                     alt={`${user.username}'s profile`}
