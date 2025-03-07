@@ -34,26 +34,30 @@ export default function ChatSidebar() {
 
     return (
         <div className=" ">
-            <h1 className="text-2xl mb-2 font-bold text-center text-slate-500">Online</h1>
-            {users.map((user) => (
-                <div>
-                    {user.username ?
-                        <div key={user.id} className='shadow flex items-center p-3 gap-2'>
-                            <Image
-                                src={user.photoURL}
-                                alt={`${user.username}'s profile`}
-                                width={40}
-                                height={40}
-                                className="rounded-full"
-                            />
-                            <div className='flex flex-col'>
-                                <p className='text-sm font-bold'>{user.username}</p>
-                                <p className='text-xs text-gray-500'>{user.email}</p>
+         
+            <div className='overflow-y-auto'>
+                {users.map((user) => (
+                    <div>
+                        {user.username ?
+                            <div key={user.id} className='shadow flex items-center p-3 gap-2'>
+                                <Image
+                                    src={user.photoURL}
+                                    alt={`${user.username}'s profile`}
+                                    width={40}
+                                    height={40}
+                                    className="rounded-full"
+                                />
+                                <div className='flex flex-col'>
+                                    <p className='text-sm font-bold'>{user.username}</p>
+                                    <p className='text-xs text-gray-500'>{user.email}</p>
+                                </div>
+
                             </div>
-                        </div>
-                        : ""}
-                </div>
-            ))}
+                            : ""}
+                            
+                    </div>
+                ))}
+            </div>
         </div>
     );
 }

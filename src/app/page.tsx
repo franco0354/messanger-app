@@ -84,13 +84,13 @@ export default function Home() {
             </div>
             <button
               onClick={logOut}
-              className="text-2xl cursor-pointer hover:text-gray-600 transition-all duration-300"
+              className="bg-slate-500 hover:bg-slate-700 text-white transition-all duration-300 p-2 rounded"
             >
-              <FaSignOutAlt />
+              Sign Out
             </button>
           </div>
           <div className="flex flex-1 overflow-hidden">
-            <div className="w-auto shadow-md overflow-y-auto">
+            <div className="w-auto border-r border-gray-200 overflow-y-auto">
               <ChatSidebar />
             </div>
             <div className="flex-1">
