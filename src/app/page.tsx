@@ -3,8 +3,9 @@ import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signO
 import { getDatabase, ref, update } from "firebase/database";
 import { FaSignOutAlt } from "react-icons/fa";
 import '@/lib/firebase'
+import ChatSidebar from "./components/chatsidebar";
+import ChatBox from "./components/chatbox";
 import { useEffect, useState } from "react";
-import Chat from "./components/chat";
 export default function Home() {
   const [user, setUser] = useState<User | null>(null);
   const auth = getAuth();
@@ -24,14 +25,14 @@ export default function Home() {
         update(ref(db, 'users/' + email), {
           username: user.displayName,
           email: user.email,
-          profile_picture : user.photoURL
+          profile_picture: user.photoURL
         })
-        .then(() => {
+          .then(() => {
             console.log("Data saved successfully!");
-        })
-        .catch((error) => {
-          console.error("Data save error:", error);
-        });        
+          })
+          .catch((error) => {
+            console.error("Data save error:", error);
+          });
       }).catch((error) => {
         console.error("Sign in error:", error.message);
       });
@@ -59,11 +60,11 @@ export default function Home() {
     return () => unsubscribe();
   }, [auth]);
 
- 
+
 
 
   return (
-    <div className="p-4">
+    <div className="h-screen">
       {!user ? (
         <div className="text-center">
           <h1 className="text-2xl mb-4">Welcome to the Messenger App</h1>
@@ -75,20 +76,27 @@ export default function Home() {
           </button>
         </div>
       ) : (
-        <div>
-          <div className="absolute top-0 w-full flex shadow justify-between items-center text-gray-black/10 bg-gray-100 p-4 rounded-lg left-0">
+        <div className="flex flex-col h-full">
+          <div className="flex justify-between items-center px-5 py-4 shadow">
             <div className="flex items-center gap-2">
               <img src={user?.photoURL || ""} alt="user" className="w-10 h-10 rounded-full" />
-              <p className=" text-gray-600">{user?.displayName}</p>
+              <p className="text-gray-600">{user?.displayName}</p>
             </div>
             <button
               onClick={logOut}
-              className="text-2xl cursor-pointer hover:text-gray-600 transition-all duration-300 z-10"
+              className="text-2xl cursor-pointer hover:text-gray-600 transition-all duration-300"
             >
               <FaSignOutAlt />
             </button>
           </div>
-          <Chat />
+          <div className="flex flex-1 overflow-hidden">
+            <div className="w-auto shadow-md overflow-y-auto">
+              <ChatSidebar />
+            </div>
+            <div className="flex-1">
+              <ChatBox />
+            </div>
+          </div>
         </div>
       )}
     </div>

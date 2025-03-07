@@ -25,7 +25,7 @@ export default function ChatSidebar() {
                     username: data[key].username
                 }))
                 setUsers(users)
-            /*     console.log(users) */
+                /*     console.log(users) */
             } else {
                 console.log("No data available");
             }
@@ -33,21 +33,25 @@ export default function ChatSidebar() {
     }, []);
 
     return (
-        <div className="min-w-64 border-r-2 h-screen  border-gray-200">
-            <h1 className="text-2xl pt-22 mb-2 font-bold text-center text-slate-500">Online</h1>
+        <div className=" ">
+            <h1 className="text-2xl mb-2 font-bold text-center text-slate-500">Online</h1>
             {users.map((user) => (
-                <div key={user.id} className='flex items-center p-3 shadow gap-2'>
-                    <Image 
-                        src={user.photoURL} 
-                        alt={`${user.username}'s profile`}
-                        width={40}
-                        height={40}
-                        className="rounded-full"
-                    />
-                    <div className='flex flex-col'>
-                        <p className='text-sm font-bold'>{user.username}</p>
-                        <p className='text-xs text-gray-500'>{user.email}</p>
-                    </div>
+                <div>
+                    {user.username ?
+                        <div key={user.id} className='shadow flex items-center p-3 gap-2'>
+                            <Image
+                                src={user.photoURL}
+                                alt={`${user.username}'s profile`}
+                                width={40}
+                                height={40}
+                                className="rounded-full"
+                            />
+                            <div className='flex flex-col'>
+                                <p className='text-sm font-bold'>{user.username}</p>
+                                <p className='text-xs text-gray-500'>{user.email}</p>
+                            </div>
+                        </div>
+                        : ""}
                 </div>
             ))}
         </div>

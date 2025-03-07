@@ -35,17 +35,17 @@ export default function ChatBox() {
             username: username,
             photoURL: user?.photoURL
         })
-        .then(() => {
-            console.log("Message sent successfully!");
-            setMessage('');
-            const element = document.getElementById('chatbox');
-            if (element) {
-                element.scrollTop = element.scrollHeight;
-            }
-        })
-        .catch((error) => {
-            console.log("Message sending failed!", error);
-        });
+            .then(() => {
+                console.log("Message sent successfully!");
+                setMessage('');
+                const element = document.getElementById('chatbox');
+                if (element) {
+                    element.scrollTop = element.scrollHeight;
+                }
+            })
+            .catch((error) => {
+                console.log("Message sending failed!", error);
+            });
     };
 
     useEffect(() => {
@@ -67,17 +67,17 @@ export default function ChatBox() {
     }, []);
 
     return (
-        <div className="flex-1 flex flex-col h-screen relative bg-gray-50">
-            <div className="flex-1 overflow-y-auto p-4" id="chatbox">
-                <div className="space-y-4 h-full pt-20">
+        <div className="flex flex-col h-full">
+            <div className="flex-1 overflow-y-auto" id="chatbox">
+                <div className="space-y-4 p-4">
                     {data.map((item) => (
                         <div key={item.id} className={item.username === username ? "flex justify-end" : "flex justify-start"}>
-                            <Image 
-                                src={item.photoURL} 
+                            <Image
+                                src={item.photoURL}
                                 alt={`${item.username}'s profile`}
                                 width={40}
                                 height={40}
-                                className={item.username === username ? "rounded-full order-1" : "rounded-full"} 
+                                className={item.username === username ? "rounded-full order-1" : "rounded-full"}
                             />
                             <div className={item.username === username ? "bg-blue-500 text-white rounded-lg p-3 max-w-[70%] shadow-sm" : "bg-white text-gray-800 rounded-lg p-3 max-w-[70%] shadow-sm"}>
                                 <p>{item.message}</p>
@@ -86,7 +86,6 @@ export default function ChatBox() {
                     ))}
                 </div>
             </div>
-
             <div className="border-t bg-white p-4">
                 <div className="flex items-center gap-2 max-w-4xl mx-auto">
                     <button className="p-2 hover:bg-gray-100 rounded-full transition-colors">
