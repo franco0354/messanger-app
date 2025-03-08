@@ -98,11 +98,11 @@ export default function ChatBox() {
         {data.map((item) => (
           <div key={item.id} className={item.username === username ? "flex justify-end" : "flex justify-start"}>
             <div className="relative">
-              <p className={`text-xs text-gray-500 font-semibold mb-1 ${item.username === username ? "text-right mr-14" : "text-left ml-14"}`}>
+              <p className={`text-xs text-gray-500 font-semibold mt-2 mb-1 ${item.username === username ? "text-right mr-14" : "text-left ml-14"}`}>
                 {item.displayName}
               </p>
               <div className="flex items-center gap-2">
-                {item.photoURL && (
+                {item.photoURL ? (
                   <Image
                     src={item.photoURL}
                     alt={`${item.username}'s profile`}
@@ -110,6 +110,8 @@ export default function ChatBox() {
                     height={40}
                     className={`rounded-full w-10 h-10 ${item.username === username ? "order-1" : ""}`}
                   />
+                ) : (
+                  <div className={`mt-2 rounded-full bg-gray-200 w-10 h-10 ${item.username === username ? "order-1" : ""}`}></div>
                 )}
                 <div>
                   {item.message && (
