@@ -27,19 +27,18 @@ export function Login03() {
   }, [])
 
   // Helper function to sanitize email for Firebase path
-  const sanitizeEmail = (email: string) => {
-    return email.replace(/[.#$[\]]/g, "_");
-  }
+ 
 
   const signInWithGoogle = async () => {
     try {
       setIsLoading(true)
       const provider = new GoogleAuthProvider()
       const result = await signInWithPopup(auth, provider)
-      const user = result.user
-      const sanitizedEmail = sanitizeEmail(user.email || "")
+      const user = result.user 
 
-      await update(ref(db, 'users/' + sanitizedEmail), {
+      const email = user.email?.replace("@gmail.com", "")
+
+      await update(ref(db, 'users/' + email), {
         username: user.displayName,
         email: user.email,
         profile_picture: user.photoURL
@@ -63,9 +62,9 @@ export function Login03() {
       const provider = new FacebookAuthProvider();
       const result = await signInWithPopup(auth, provider)
       const user = result.user;
-      const sanitizedEmail = sanitizeEmail(user.email || "")
+      const email = user.email?.replace("@gmail.com", "")
 
-      await update(ref(db, 'users/' + sanitizedEmail), {
+      await update(ref(db, 'users/' + email), {
         username: user.displayName,
         email: user.email,
         profile_picture: user.photoURL
