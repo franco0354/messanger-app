@@ -27,11 +27,16 @@ import {
 export default function Home() {
   const [user, setUser] = useState<User | null>(null);
   const [isClient, setIsClient] = useState(false);
+  const [mode, setMode] = useState<string>("light");
   const auth = getAuth();
-  const [mode, setMode] = useState(localStorage.getItem("mode") || "light");
 
   useEffect(() => {
     setIsClient(true);
+    // Get initial theme from localStorage
+    const savedMode = safeLocalStorage.getItem("mode");
+    if (savedMode) {
+      setMode(savedMode);
+    }
   }, []);
 
   useEffect(() => {
@@ -40,7 +45,6 @@ export default function Home() {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       if (currentUser) {
         setUser(currentUser);
-        // Use safe localStorage
         safeLocalStorage.setItem('user', JSON.stringify(currentUser));
       } else {
         setUser(null);
@@ -58,7 +62,9 @@ export default function Home() {
   }, [auth, isClient]);
 
   useEffect(() => {
-    localStorage.setItem("mode", mode);
+    if (!isClient) return;
+    
+    safeLocalStorage.setItem("mode", mode);
     if (mode === "dark") {
       document.body.classList.add("dark");
       document.body.classList.remove("light");
@@ -66,7 +72,7 @@ export default function Home() {
       document.body.classList.remove("dark");
       document.body.classList.add("light");
     }
-  }, [mode]);
+  }, [mode, isClient]);
 
   const toggleMode = () => {
     setMode(mode === "light" ? "dark" : "light");
@@ -97,65 +103,56 @@ export default function Home() {
         <div className="flex justify-between items-center px-5 py-2 shadow dark:shadow-gray-800">
           <h1 className="text-2xl font-bold">Chat App</h1>
           <div className="flex items-center gap-2">
-            <DropdownMenu >
+            <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                {user.photoURL ?
-                  (
-                    <Image
-                      src={user?.photoURL || ""}
-                      alt="user profile"
-                      width={40}
-                      height={40}
-                      className="rounded-full cursor-pointer"
-                    />
-                  ) : (
-                    <div className="w-10 h-10 rounded-full bg-gray-200"></div>
-                  )}
-              </DropdownMenuTrigger >
-              <DropdownMenuContent className="w-56 ">
+                {user.photoURL ? (
+                  <Image
+                    src={user.photoURL}
+                    alt="user profile"
+                    width={40}
+                    height={40}
+                    className="rounded-full cursor-pointer"
+                  />
+                ) : (
+                  <div className="w-10 h-10 rounded-full bg-gray-200"></div>
+                )}
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="w-56">
                 <DropdownMenuLabel>
-                  {user.displayName ?
-                    <p className="text-gray-600">{user?.displayName}</p>
-                    :
-                    <p className="text-gray-600">{user?.email}</p>
-                  }
+                  {user.displayName ? (
+                    <p className="text-gray-600">{user.displayName}</p>
+                  ) : (
+                    <p className="text-gray-600">{user.email}</p>
+                  )}
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
                   <DropdownMenuItem>
-                    <UserIcon />
+                    <UserIcon className="mr-2 h-4 w-4" />
                     <span>Profile</span>
                   </DropdownMenuItem>
-                  <span className="mode">
+                  <DropdownMenuItem onClick={toggleMode}>
                     {mode === "light" ? (
-                      <DropdownMenuItem onClick={toggleMode}>
-                        <button onClick={toggleMode}>
-                          <Moon className="text-slate-500" />
-                        </button>
-                          Dark Mode
-                      </DropdownMenuItem>
+                      <>
+                        <Moon className="mr-2 h-4 w-4 text-slate-500" />
+                        <span>Dark Mode</span>
+                      </>
                     ) : (
-                      <DropdownMenuItem onClick={toggleMode}>
-                        <button >
-                          <Sun className="text-amber-500" />
-                        </button>
-                        Light Mode
-
-                      </DropdownMenuItem>
+                      <>
+                        <Sun className="mr-2 h-4 w-4 text-amber-500" />
+                        <span>Light Mode</span>
+                      </>
                     )}
-                  </span>
+                  </DropdownMenuItem>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={logOut}>
-                  <LogOut />
-                  Log out
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>Log out</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-
           </div>
-
-
         </div>
         <div className="flex flex-1 overflow-hidden">
           <div className="w-auto border-r border-gray-200 dark:border-gray-700 overflow-y-auto">
