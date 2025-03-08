@@ -5,13 +5,45 @@ import ChatSidebar from "./components/chatsidebar";
 import ChatBox from "./components/chatbox";
 import { Login03 } from "./components/login-03";
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button"
 import Image from "next/image";
+import {
+  CreditCard,
+  Keyboard,
+  LogOut,
+  Settings,
+  User as UserIcon,
+  Moon,
+  Sun,
+} from "lucide-react"
 
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 export default function Home() {
-  const [user, setUser] = useState<User | null>(null);
   const auth = getAuth();
+  const [user, setUser] = useState<User | null>(null);
+  const [mode, setMode] = useState(localStorage.getItem("mode") || "light");
 
+  useEffect(() => {
+    localStorage.setItem("mode", mode);
+    if (mode === "dark") {
+      document.body.classList.add("dark");
+      document.body.classList.remove("light");
+    } else {
+      document.body.classList.remove("dark");
+      document.body.classList.add("light");
+    }
+  }, [mode]);
+
+  const toggleMode = () => {
+    setMode(mode === "light" ? "dark" : "light");
+  };
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       if (currentUser) {
@@ -37,34 +69,76 @@ export default function Home() {
     return <Login03 />;
   }
 
+
+
   return (
-    <div className="h-screen">
+    <div className={`h-screen ${mode === "dark" ? "dark" : ""}`}>
       <div className="flex flex-col h-full">
-        <div className="flex justify-between items-center px-5 py-2 shadow">
-        {user.photoURL ?
-       (
-        <div className="flex items-center gap-2">
-        <Image
-          src={user?.photoURL || ""}
-          alt="user profile"
-          width={40}
-          height={40}
-          className="rounded-full"
-        />
-        <p className="text-gray-600">{user?.displayName}</p>
-      </div>   
-       ) : (
-        <div className="w-10 h-10 rounded-full bg-gray-200"></div>
-       )
-      }
-          <Button
-            onClick={logOut}
-          >
-            Sign Out
-          </Button>
+        <div className="flex justify-between items-center px-5 py-2 shadow dark:shadow-gray-800">
+          <h1 className="text-2xl font-bold">Chat App</h1>
+          <div className="flex items-center gap-2">
+            <DropdownMenu >
+              <DropdownMenuTrigger asChild>
+                {user.photoURL ?
+                  (
+                    <Image
+                      src={user?.photoURL || ""}
+                      alt="user profile"
+                      width={40}
+                      height={40}
+                      className="rounded-full cursor-pointer"
+                    />
+                  ) : (
+                    <div className="w-10 h-10 rounded-full bg-gray-200"></div>
+                  )}
+              </DropdownMenuTrigger >
+              <DropdownMenuContent className="w-56 ">
+                <DropdownMenuLabel>
+                  {user.displayName ?
+                    <p className="text-gray-600">{user?.displayName}</p>
+                    :
+                    <p className="text-gray-600">{user?.email}</p>
+                  }
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuGroup>
+                  <DropdownMenuItem>
+                    <UserIcon />
+                    <span>Profile</span>
+                  </DropdownMenuItem>
+                  <span className="mode">
+                    {mode === "light" ? (
+                      <DropdownMenuItem onClick={toggleMode}>
+                        <button onClick={toggleMode}>
+                          <Moon className="text-slate-500" />
+                        </button>
+                          Dark Mode
+                      </DropdownMenuItem>
+                    ) : (
+                      <DropdownMenuItem onClick={toggleMode}>
+                        <button >
+                          <Sun className="text-amber-500" />
+                        </button>
+                        Light Mode
+
+                      </DropdownMenuItem>
+                    )}
+                  </span>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={logOut}>
+                  <LogOut />
+                  Log out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+          </div>
+
+
         </div>
         <div className="flex flex-1 overflow-hidden">
-          <div className="w-auto border-r border-gray-200 overflow-y-auto">
+          <div className="w-auto border-r border-gray-200 dark:border-gray-700 overflow-y-auto">
             <ChatSidebar />
           </div>
           <div className="flex-1">

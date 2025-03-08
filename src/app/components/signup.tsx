@@ -15,7 +15,23 @@ export default function SignUp() {
     const auth = getAuth()
 
     const SignUpWithEmail = () => {
-       
+        if (password !== confirmPassword) {
+            toast.error("Passwords do not match");
+            return;
+        }
+        if (password.length < 6) {
+            toast.error("Password must be at least 6 characters long");
+            return;
+        }
+        if (username.length < 3) {
+            toast.error("Username must be at least 3 characters long");
+            return;
+        }
+        if (email.length < 3) {
+            toast.error("Email must be at least 3 characters long");
+            return;
+        }
+
         const RemoveEmail = email.replace("@gmail.com", "")
         update(ref(db, 'users/' + RemoveEmail), {
             username: username,
@@ -42,29 +58,11 @@ export default function SignUp() {
                 // ..
             });
 
-        if (password !== confirmPassword) {
-            toast.error("Passwords do not match");
-            return;
-        }
-        if (password.length < 6) {
-            toast.error("Password must be at least 6 characters long");
-            return;
-        }
-        if (username.length < 3) {
-            toast.error("Username must be at least 3 characters long");
-            return;
-        }
-        if (email.length < 3) {
-            toast.error("Email must be at least 3 characters long");
-            return;
-        }
-
     }
 
     const handleSignUp = () => {
         window.location.reload()
     }
-
 
     return (
         <div>

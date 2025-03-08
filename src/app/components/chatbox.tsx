@@ -133,7 +133,7 @@ export default function ChatBox() {
       </div>
 
       {/* Input Box */}
-      <div className="border-t border-gray-300 bg-white p-4">
+      <div className="border-t border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 p-4">
         <div className="flex items-center gap-2 max-w-4xl mx-auto">
           {/* File Upload */}
           <label className="cursor-pointer">
@@ -158,12 +158,12 @@ export default function ChatBox() {
             }}
 
             placeholder="Type a message..."
-            className="flex-1 resize-none rounded-lg border border-gray-200 p-2 focus:outline-none focus:ring-2 focus:ring-blue-400 max-h-32"
+            className="flex-1 resize-none rounded-lg border border-gray-200 dark:border-gray-700 p-2 focus:outline-none focus:ring-2 focus:ring-blue-400 max-h-32"
             rows={1}
           />
 
           {/* Send Button */}
-          <button onClick={handleSendMessage} className="p-2 bg-blue-500 hover:bg-blue-600 rounded-full transition-colors">
+          <button onClick={handleSendMessage} className="p-2 bg-blue-500 dark:bg-blue-600 hover:bg-blue-600 dark:hover:bg-blue-700 rounded-full transition-colors">
             <FiSend className="w-5 h-5 text-white" />
           </button>
         </div>

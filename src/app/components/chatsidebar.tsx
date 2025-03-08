@@ -39,7 +39,7 @@ export default function ChatSidebar() {
                 {users.map((user) => (
                     <div key={user.id}>
                         {user.username ?
-                            <div className='shadow flex items-center p-3 gap-2'>
+                            <div className='shadow dark:shadow-gray-800 flex items-center p-3 gap-2'>
                                {user.photoURL ? 
                             ( <Image
                                 src={user.photoURL}
@@ -48,11 +48,11 @@ export default function ChatSidebar() {
                                 height={40}
                                 className="rounded-full"
                             />) : (
-                                <div className="w-10 h-10 rounded-full bg-gray-200"></div>
+                                <div className="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-700"></div>
                             )}
                                 <div className='flex flex-col'>
                                     <p className='text-sm font-bold'>{user.username}</p>
-                                    <p className='text-xs text-gray-500'>{user.email}</p>
+                                    <p className='text-xs text-gray-500 dark:text-gray-400'>{user.email}</p>
                                 </div>
 
                             </div>
