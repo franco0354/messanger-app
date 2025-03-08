@@ -40,13 +40,16 @@ export default function ChatSidebar() {
                     <div key={user.id}>
                         {user.username ?
                             <div className='shadow flex items-center p-3 gap-2'>
-                                <Image
-                                    src={user.photoURL}
-                                    alt={`${user.username}'s profile`}
-                                    width={40}
-                                    height={40}
-                                    className="rounded-full"
-                                />
+                               {user.photoURL ? 
+                            ( <Image
+                                src={user.photoURL}
+                                alt={`${user.username}'s profile`}
+                                width={40}
+                                height={40}
+                                className="rounded-full"
+                            />) : (
+                                <div className="w-10 h-10 rounded-full bg-gray-200"></div>
+                            )}
                                 <div className='flex flex-col'>
                                     <p className='text-sm font-bold'>{user.username}</p>
                                     <p className='text-xs text-gray-500'>{user.email}</p>

@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { getDatabase, ref, update } from "firebase/database"
 import { createUserWithEmailAndPassword, getAuth } from 'firebase/auth';
+import { toast } from 'sonner';
 
 export default function SignUp() {
     const [email, setEmail] = useState('');
@@ -22,38 +23,39 @@ export default function SignUp() {
             displayName: username,
         })
             .then(() => {
-                console.log("Data saved successfully!");
+                toast.success("Data saved successfully!");
             })
             .catch((error) => {
-                console.log("The write failed...", error);
+                toast.error("The write failed...", error);
             });
         createUserWithEmailAndPassword(auth, email, password)
             .then(async (userCredential) => {
                 const user = userCredential.user;
-                console.log("The write failed...", user);
+                toast.success("success to signup");
+                console.log(user);
             })
             .catch((error) => {
                 const errorCode = error.code;
-                console.log("The write failed...", errorCode);
+                toast.error("The write failed...", errorCode);
                 const errorMessage = error.message;
-                console.log("The write failed...", errorMessage);
+                toast.error("The write failed...", errorMessage);
                 // ..
             });
 
         if (password !== confirmPassword) {
-            alert("Passwords do not match");
+            toast.error("Passwords do not match");
             return;
         }
         if (password.length < 6) {
-            alert("Password must be at least 6 characters long");
+            toast.error("Password must be at least 6 characters long");
             return;
         }
         if (username.length < 3) {
-            alert("Username must be at least 3 characters long");
+            toast.error("Username must be at least 3 characters long");
             return;
         }
         if (email.length < 3) {
-            alert("Email must be at least 3 characters long");
+            toast.error("Email must be at least 3 characters long");
             return;
         }
 
@@ -68,7 +70,7 @@ export default function SignUp() {
         <div>
             <Card className=" p-6 shadow">
                 <CardHeader className="text-center">
-                    <CardTitle className="text-2xl font-semibold">Messanger Games</CardTitle>
+                    <CardTitle className="text-2xl font-semibold">Create Account</CardTitle>
                     <CardDescription>Please Sign Up Your Account</CardDescription>
                 </CardHeader>
                 <CardContent>

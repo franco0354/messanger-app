@@ -40,20 +40,25 @@ export default function Home() {
   return (
     <div className="h-screen">
       <div className="flex flex-col h-full">
-        <div className="flex justify-between items-center px-5 py-4 shadow">
-          <div className="flex items-center gap-2">
-            <Image
-              src={user?.photoURL || ""}
-              alt="user profile"
-              width={40}
-              height={40}
-              className="rounded-full"
-            />
-            <p className="text-gray-600">{user?.displayName}</p>
-          </div>
+        <div className="flex justify-between items-center px-5 py-2 shadow">
+        {user.photoURL ?
+       (
+        <div className="flex items-center gap-2">
+        <Image
+          src={user?.photoURL || ""}
+          alt="user profile"
+          width={40}
+          height={40}
+          className="rounded-full"
+        />
+        <p className="text-gray-600">{user?.displayName}</p>
+      </div>   
+       ) : (
+        <div className="w-10 h-10 rounded-full bg-gray-200"></div>
+       )
+      }
           <Button
             onClick={logOut}
-          
           >
             Sign Out
           </Button>

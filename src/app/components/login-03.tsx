@@ -1,14 +1,16 @@
 "use client"
 
 import { useState } from "react"
-import { getAuth, signInWithPopup, GoogleAuthProvider, FacebookAuthProvider} from "firebase/auth"
+import { getAuth, signInWithPopup, GoogleAuthProvider, FacebookAuthProvider, signInWithEmailAndPassword} from "firebase/auth"
 import { getDatabase, ref, update } from "firebase/database"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import type React from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { toast } from "sonner"
 import "@/lib/firebase"
 import SignUp from "./signup"
+
 export function Login03() {
   const [isLoading, setIsLoading] = useState(false)
   const [email, setEmail] = useState("")
@@ -17,52 +19,69 @@ export function Login03() {
   const auth = getAuth()
   const db = getDatabase()
 
+  // Helper function to sanitize email for Firebase path
+  const sanitizeEmail = (email: string) => {
+    return email.replace(/[.#$[\]]/g, "_");
+  }
+
   const signInWithGoogle = async () => {
     try {
       setIsLoading(true)
       const provider = new GoogleAuthProvider()
       const result = await signInWithPopup(auth, provider)
       const user = result.user
-      const email = user.email?.replace("@gmail.com", "")
+      const sanitizedEmail = sanitizeEmail(user.email || "")
 
-      await update(ref(db, 'users/' + email), {
+      await update(ref(db, 'users/' + sanitizedEmail), {
         username: user.displayName,
         email: user.email,
         profile_picture: user.photoURL
       })
 
-      console.log("Signed in successfully!")
-    } catch (error) {
-      console.error("Sign in error:", error)
+      toast.success("Signed in successfully with Google!")
+    } catch (error: any) {
+      toast.error(error.message || "Failed to sign in with Google")
     } finally {
       setIsLoading(false)
     }
   }
 
   const signInWithFacebook = async () => {
-    const provider = new FacebookAuthProvider();
-    const result = await signInWithPopup(auth, provider)
-    const user = result.user;
-    const email = user.email?.replace("@gmail.com", "")
+    try {
+      const provider = new FacebookAuthProvider();
+      const result = await signInWithPopup(auth, provider)
+      const user = result.user;
+      const sanitizedEmail = sanitizeEmail(user.email || "")
 
-    await update(ref(db, 'users/' + email), {
-      username: user.displayName,
-      email: user.email,
-      profile_picture: user.photoURL
-    })
-      .catch((error) => {
-        console.error("Sign in error:", error)
-      });
+      await update(ref(db, 'users/' + sanitizedEmail), {
+        username: user.displayName,
+        email: user.email,
+        profile_picture: user.photoURL
+      })
+
+      toast.success("Signed in successfully with Facebook!")
+    } catch (error: any) {
+      toast.error(error.message || "Failed to sign in with Facebook")
+    }
   }
 
-  const SignInWithEmail = () => {
-   
+  const SignInWithEmail = async () => {
+    try {
+      if (!email || !password) {
+        toast.error("Please enter both email and password")
+        return;
+      }
+
+      await signInWithEmailAndPassword(auth, email, password)
+      toast.success("Signed in successfully!")
+    } catch (error: any) {
+      toast.error(error.message || "Failed to sign in")
+    }
   }
 
   const handleCreateAccount = () => {
     setCreateAccount(!createAccount)
   }
-
 
   return (
     <div className="container h-screen flex items-center justify-center px-4 lg:px-0">
@@ -81,9 +100,9 @@ export function Login03() {
       {createAccount ? (
         <SignUp />
       ) : (
-        <Card className="w-full max-w-md p-6 shadow">
+        <Card className=" w-screen lg:w-full max-w-md p-6 shadow">
           <CardHeader className="text-center">
-            <CardTitle className="text-2xl font-semibold">Messanger Games</CardTitle>
+            <CardTitle className="text-2xl font-semibold">Login</CardTitle>
             <CardDescription>Please Login Your Account</CardDescription>
           </CardHeader>
           <CardContent>
