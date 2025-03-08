@@ -4,6 +4,7 @@ import { onAuthStateChanged, User, getAuth } from "firebase/auth";
 import { getDatabase, ref, child, get, push } from "firebase/database";
 import Image from "next/image";
 import "@/lib/firebase"
+import Nav from "../components/navbar";
 interface UserData {
   name?: string;
   email?: string;
@@ -105,6 +106,7 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
 
   return (
     <div className="">
+      <Nav />
       <div className="">
         <div className="space-y-4">
           <div className="flex items-center">
