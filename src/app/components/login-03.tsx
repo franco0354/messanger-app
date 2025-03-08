@@ -74,7 +74,7 @@ export function Login03() {
           Messenger Games
         </div>
         <div className="mt-auto text-lg">
-          "Connect with friends and family in real-time with our secure messaging platform."
+          &ldquo;Connect with friends and family in real-time with our secure messaging platform.&rdquo;
         </div>
       </div>
       <div className="lg:w-1/2 flex justify-center">
@@ -92,7 +92,7 @@ export function Login03() {
               <Input id="password" type="password" placeholder="Password" required value={password} onChange={(e) => setPassword(e.target.value)} />
               <Button type="submit" className="w-full" onClick={SignInWithEmail}>Login</Button>
               <div className="text-center text-sm">
-                Don't have an account? <Button variant="link" onClick={handleCreateAccount} className="m-0 p-0 cursor-pointer text-blue-500 underline">Sign up</Button>
+                Don&apos;t have an account? <Button variant="link" onClick={handleCreateAccount} className="m-0 p-0 cursor-pointer text-blue-500 underline">Sign up</Button>
               </div>
             </div>
             <div className="flex justify-center gap-2 mt-4">

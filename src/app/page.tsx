@@ -6,6 +6,8 @@ import ChatBox from "./components/chatbox";
 import { Login03 } from "./components/login-03";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button"
+import Image from "next/image";
+
 export default function Home() {
   const [user, setUser] = useState<User | null>(null);
   const auth = getAuth();
@@ -40,7 +42,13 @@ export default function Home() {
       <div className="flex flex-col h-full">
         <div className="flex justify-between items-center px-5 py-4 shadow">
           <div className="flex items-center gap-2">
-            <img src={user?.photoURL || ""} alt="user" className="w-10 h-10 rounded-full" />
+            <Image
+              src={user?.photoURL || ""}
+              alt="user profile"
+              width={40}
+              height={40}
+              className="rounded-full"
+            />
             <p className="text-gray-600">{user?.displayName}</p>
           </div>
           <Button
