@@ -46,14 +46,13 @@ export default function Home() {
             if (currentUser) {
                 setUser(currentUser);
                 safeLocalStorage.setItem('user', JSON.stringify(currentUser));
-
+                
             } else {
                 setUser(null);
                 safeLocalStorage.removeItem('user');
-                safeLocalStorage.removeItem('mode');
-                setMode("light");
-                console.log(mode);
-                window.location.reload();
+                document.body.classList.add("light");
+                document.body.classList.remove("dark");
+          
             }
         });
 
@@ -81,14 +80,14 @@ export default function Home() {
 
     const toggleMode = () => {
         setMode(mode === "light" ? "dark" : "light");
-       
+
     };
 
     const logOut = () => {
         signOut(auth).then(() => {
             setUser(null);
             safeLocalStorage.removeItem('user');
-          
+
             console.log("Signed out successfully");
         }).catch((error) => {
             console.error("Sign out error:", error);
@@ -98,7 +97,7 @@ export default function Home() {
     // Don't render anything until we're on the client
     if (!isClient) {
         return null;
-       
+
     }
 
     if (!user) {

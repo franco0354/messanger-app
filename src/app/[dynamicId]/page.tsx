@@ -15,9 +15,9 @@ import {
 } from "@/components/ui/dialog"
 
 interface UserData {
-  name?: string;
   email?: string;
   profile_picture?: string;
+  username?: string;
 }
 
 export default function UserProfile({ params }: { params: Promise<{ dynamicId: string }> }) {
@@ -70,7 +70,7 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
     const userEmail = user.email.replace("@gmail.com", "");
     const updates: Partial<UserData> = {};
     
-    if (editName) updates.name = editName;
+    if (editName) updates.username = editName;
     if (editProfilePicture) updates.profile_picture = editProfilePicture;
     
     try {
@@ -148,12 +148,12 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
                 alt="Profile" 
                 width={80} 
                 height={80} 
-                className="rounded-full border-4 border-blue-500 dark:border-blue-400"
+                className="rounded-full border-2 border-slate-200  dark:border-slate-800"
               />
             </div>
             <div className="space-y-2">
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
-                {userData.name || 'Anonymous User'}
+                {userData.username || 'Anonymous User'}
               </h2>
               <p className="text-gray-600 dark:text-gray-300">{userData.email || 'Not provided'}</p>
             </div>
@@ -173,7 +173,7 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
                   <DialogHeader>
                     <DialogTitle className="text-2xl font-bold text-gray-900 dark:text-white">Edit Profile</DialogTitle>
                     <DialogDescription className="text-gray-600 dark:text-gray-400">
-                      Make changes to your profile here. Click save when you're done.
+                      Make changes to your profile here. Click save when you&apos;re done.
                     </DialogDescription>
                   </DialogHeader>
                   <div className="grid gap-4 py-4">
@@ -184,7 +184,7 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
                       <input
                         id="name"
                         type="text"
-                        placeholder={userData.name || "Enter your name"}
+                        placeholder={userData.username || "Enter your username"}
                         value={editName}
                         onChange={(e) => setEditName(e.target.value)}
                         className="w-full px-3 py-2 border rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500"

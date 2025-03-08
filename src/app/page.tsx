@@ -1,5 +1,5 @@
 "use client"
-import { getAuth, onAuthStateChanged, signOut, User } from "firebase/auth";
+import { getAuth, onAuthStateChanged, User } from "firebase/auth";
 import '@/lib/firebase'
 import ChatSidebar from "./components/chatsidebar";
 import ChatBox from "./components/chatbox";
@@ -10,16 +10,10 @@ import Nav from "./components/navbar";
 export default function Home() {
   const [user, setUser] = useState<User | null>(null);
   const [isClient, setIsClient] = useState(false);
-  const [mode, setMode] = useState<string>("light");
   const auth = getAuth();
-
   useEffect(() => {
     setIsClient(true);
     // Get initial theme from localStorage
-    const savedMode = safeLocalStorage.getItem("mode");
-    if (savedMode) {
-      setMode(savedMode);
-    }
   }, []);
 
   useEffect(() => {
@@ -44,32 +38,6 @@ export default function Home() {
     return () => unsubscribe();
   }, [auth, isClient]);
 
-  useEffect(() => {
-    if (!isClient) return;
-
-    safeLocalStorage.setItem("mode", mode);
-    if (mode === "dark") {
-      document.body.classList.add("dark");
-      document.body.classList.remove("light");
-    } else {
-      document.body.classList.remove("dark");
-      document.body.classList.add("light");
-    }
-  }, [mode, isClient]);
-
-  const toggleMode = () => {
-    setMode(mode === "light" ? "dark" : "light");
-  };
-
-  const logOut = () => {
-    signOut(auth).then(() => {
-      setUser(null);
-      safeLocalStorage.removeItem('user');
-      console.log("Signed out successfully");
-    }).catch((error) => {
-      console.error("Sign out error:", error);
-    });
-  }
   // Don't render anything until we're on the client
   if (!isClient) {
     return null;
@@ -78,8 +46,9 @@ export default function Home() {
   if (!user) {
     return <Login03 />;
   }
+  
   return (
-    <div className={`h-screen ${mode === "dark" ? "dark" : ""}`}>
+    <div className="h-screen">
       <div className="flex flex-col h-full">
         <Nav />
         <div className="flex flex-1 overflow-hidden">
