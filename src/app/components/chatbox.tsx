@@ -136,38 +136,44 @@ export default function ChatBox() {
       {/* Chat Messages */}
       <div
         ref={chatContainerRef}
-        className="flex-1 overflow-y-auto p-4 relative"
+        className="flex-1 overflow-y-auto p-4 relative bg-gray-50 dark:bg-gray-900"
       >
         {data.map((item) => (
-          <div key={item.id} className={item.username === username ? "flex justify-end" : "flex justify-start"}>
+          <div key={item.id} className={item.username === username ? "flex justify-end mb-6" : "flex justify-start mb-6"}>
             <div className="relative">
-              <p className={`text-xs text-gray-500 font-semibold mt-2 mb-1 ${item.username === username ? "text-right mr-14" : "text-left ml-14"}`}>
+              <p className={`text-xs text-gray-500 dark:text-gray-400 font-semibold mb-1 ${item.username === username ? "text-right mr-14" : "text-left ml-14"}`}>
                 {item.displayName}
               </p>
-              <div  className={`flex gap-2 ${item.username === username ? "justify-end" : "justify-start"}`}>
+              <div className={`flex gap-3 ${item.username === username ? "justify-end" : "justify-start"}`}>
                 {item.photoURL ? (
                   <Image
                     src={item.photoURL}
                     alt={`${item.username}'s profile`}
                     width={40}
                     height={40}
-                    className={`rounded-full w-10 h-10 ${item.username === username ? "order-1" : ""}`}
+                    className={`rounded-full w-10 h-10 border-2 border-white dark:border-gray-800 shadow-md ${item.username === username ? "order-1" : ""}`}
                   />
                 ) : (
-                  <div className={`mt-2 rounded-full bg-gray-200 w-10 h-10 ${item.username === username ? "order-1" : ""}`}></div>
+                  <div className={`mt-2 rounded-full bg-gray-200 dark:bg-gray-700 w-10 h-10 ${item.username === username ? "order-1" : ""}`}></div>
                 )}
                 <div>
                   {item.message && (
-                    <div className={`rounded-lg p-3 shadow-sm max-w-xs sm:max-w-md md:max-w-lg lg:max-w-xl ${item.username === username ? "bg-blue-500 text-white" : "bg-gray-200 text-gray-800"}`}>
-                      <p className="break-words">{item.message}</p>
+                    <div className={`rounded-2xl p-4 shadow-sm max-w-xs sm:max-w-md md:max-w-lg lg:max-w-xl ${
+                      item.username === username 
+                        ? "bg-blue-500 text-white" 
+                        : "bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 border border-gray-100 dark:border-gray-700"
+                    }`}>
+                      <p className="break-words text-sm">{item.message}</p>
                     </div>
                   )}
                   {item.imageUrl && (
-                    <Image src={item.imageUrl} alt="Uploaded image" width={100} height={100} className="mt-2 rounded-lg" />
+                    <div className="mt-2 rounded-lg overflow-hidden shadow-lg border-2 border-white dark:border-gray-800">
+                      <Image src={item.imageUrl} alt="Uploaded image" width={200} height={200} className="w-full h-auto" />
+                    </div>
                   )}
                 </div>
               </div>
-              <p className={`text-xs text-gray-500 mt-2 ${item.username === username ? "text-right mr-14" : "text-left ml-14"}`}>
+              <p className={`text-xs text-gray-400 dark:text-gray-500 mt-1 ${item.username === username ? "text-right mr-14" : "text-left ml-14"}`}>
                 {new Date(item.timestamp).toLocaleTimeString()}
               </p>
             </div>
@@ -179,7 +185,7 @@ export default function ChatBox() {
         {showScrollButton && (
           <button
             onClick={scrollToBottom}
-            className="fixed bottom-20 right-4 p-2 bg-blue-500 text-white rounded-full shadow-lg hover:bg-blue-600 transition-all duration-200 flex items-center justify-center"
+            className="fixed bottom-20 right-4 m-2 p-3 bg-blue-500 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 text-white rounded-full shadow-lg transition-all duration-200 flex items-center justify-center"
             aria-label="Scroll to bottom"
           >
             <FiChevronDown className="w-5 h-5" />
@@ -188,18 +194,18 @@ export default function ChatBox() {
       </div>
 
       {/* Input Box */}
-      <div className="border-t border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 p-4">
-        <div className="flex items-center gap-2 max-w-4xl mx-auto">
+      <div className="border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-4 shadow-lg">
+        <div className="flex items-center gap-3 max-w-4xl mx-auto bg-gray-50 dark:bg-gray-800 rounded-2xl p-3">
           {/* File Upload */}
-          <label className="cursor-pointer">
-            <FiPaperclip className="w-5 h-5 text-gray-500" />
+          <label className="cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-700 p-2 rounded-full transition-colors">
+            <FiPaperclip className="w-5 h-5 text-gray-500 dark:text-gray-400" />
             <input type="file" className="hidden" onChange={(e) => setFile(e.target.files?.[0] || null)} />
           </label>
 
           {file && (
-            <div className="flex items-center gap-2">
-              <p className="text-sm text-gray-500">{file.name}</p>
-              <button className="text-sm text-red-500" onClick={() => setFile(null)}>Remove</button>
+            <div className="flex items-center gap-2 bg-blue-50 dark:bg-gray-700 px-3 py-1 rounded-full">
+              <p className="text-sm text-gray-600 dark:text-gray-300">{file.name}</p>
+              <button className="text-sm text-red-500 hover:text-red-600 dark:text-red-400 dark:hover:text-red-300" onClick={() => setFile(null)}>×</button>
             </div>
           )}
 
@@ -213,12 +219,15 @@ export default function ChatBox() {
               }
             }}
             placeholder="Type a message..."
-            className="flex-1 resize-none rounded-lg border border-gray-200 dark:border-gray-700 p-2 focus:outline-none focus:ring-2 focus:ring-blue-400 max-h-32"
+            className="flex-1 resize-none rounded-xl bg-transparent p-2 focus:outline-none focus:ring-2 focus:ring-blue-400 dark:focus:ring-blue-500 text-gray-800 dark:text-gray-200 placeholder-gray-500 dark:placeholder-gray-400 max-h-32"
             rows={1}
           />
 
           {/* Send Button */}
-          <button onClick={handleSendMessage} className="p-2 bg-blue-500 dark:bg-blue-600 hover:bg-blue-600 dark:hover:bg-blue-700 rounded-full transition-colors">
+          <button 
+            onClick={handleSendMessage} 
+            className="p-3 bg-blue-500 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 rounded-xl transition-colors shadow-md"
+          >
             <FiSend className="w-5 h-5 text-white" />
           </button>
         </div>

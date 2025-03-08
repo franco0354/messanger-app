@@ -46,9 +46,14 @@ export default function Home() {
             if (currentUser) {
                 setUser(currentUser);
                 safeLocalStorage.setItem('user', JSON.stringify(currentUser));
+
             } else {
                 setUser(null);
                 safeLocalStorage.removeItem('user');
+                safeLocalStorage.removeItem('mode');
+                setMode("light");
+                console.log(mode);
+                window.location.reload();
             }
         });
 
@@ -76,12 +81,14 @@ export default function Home() {
 
     const toggleMode = () => {
         setMode(mode === "light" ? "dark" : "light");
+       
     };
 
     const logOut = () => {
         signOut(auth).then(() => {
             setUser(null);
             safeLocalStorage.removeItem('user');
+          
             console.log("Signed out successfully");
         }).catch((error) => {
             console.error("Sign out error:", error);
@@ -91,6 +98,7 @@ export default function Home() {
     // Don't render anything until we're on the client
     if (!isClient) {
         return null;
+       
     }
 
     if (!user) {
@@ -101,70 +109,76 @@ export default function Home() {
     return (
         <div className={`${mode === "dark" ? "dark" : ""}`}>
             <div className="flex flex-col h-full">
-                <div className="flex justify-between items-center px-5 py-2 shadow dark:shadow-gray-800">
-                    <h1 className="text-2xl font-bold">Chat App</h1>
-                    <div className="flex items-center gap-2">
+                <div className="flex justify-between items-center px-6 py-3 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 shadow-sm">
+                    <div className="flex items-center gap-3">
+                        <MessageCircleMore className="w-6 h-6 text-blue-500 dark:text-blue-400" />
+                        <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-500 to-blue-600 dark:from-blue-400 dark:to-blue-500 text-transparent bg-clip-text">Chat App</h1>
+                    </div>
+                    <div className="flex items-center gap-3">
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                                 {user.photoURL ? (
-                                    <Image
-                                        src={user.photoURL}
-                                        alt="user profile"
-                                        width={40}
-                                        height={40}
-                                        className="rounded-full cursor-pointer"
-                                    />
+                                    <div className="relative">
+                                        <Image
+                                            src={user.photoURL}
+                                            alt="user profile"
+                                            width={40}
+                                            height={40}
+                                            className="rounded-full cursor-pointer border-2 border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-400 transition-colors"
+                                        />
+                                        <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white dark:border-gray-900"></div>
+                                    </div>
                                 ) : (
-                                    <div className="w-10 h-10 rounded-full bg-gray-200"></div>
+                                    <div className="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-700 cursor-pointer border-2 border-gray-300 dark:border-gray-600 hover:border-blue-500 dark:hover:border-blue-400 transition-colors"></div>
                                 )}
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent className="w-56">
-                                <DropdownMenuLabel>
+                            <DropdownMenuContent className="w-56 mt-2 p-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+                                <DropdownMenuLabel className="px-2 py-1.5">
                                     {user.displayName ? (
-                                        <p className="text-gray-600">{user.displayName}</p>
+                                        <p className="font-medium text-gray-900 dark:text-gray-100">{user.displayName}</p>
                                     ) : (
-                                        <p className="text-gray-600">{user.email}</p>
+                                        <p className="font-medium text-gray-900 dark:text-gray-100">{RemoveEmail}</p>
                                     )}
                                 </DropdownMenuLabel>
-                                <DropdownMenuSeparator />
+                                <DropdownMenuSeparator className="my-1 border-gray-200 dark:border-gray-700" />
                                 <DropdownMenuGroup>
                                     {user.email ? (
                                         <Link href={`/${RemoveEmail}`}>
-                                            <DropdownMenuItem>
-                                                <UserIcon className="mr-2 h-4 w-4" />
-                                                <span>Profile</span>
+                                            <DropdownMenuItem className="px-2 py-1.5 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+                                                <UserIcon className="mr-2 h-4 w-4 text-gray-500 dark:text-gray-400" />
+                                                <span className="text-gray-700 dark:text-gray-300">Profile</span>
                                             </DropdownMenuItem>
                                         </Link>
                                     ) : (
-                                        <DropdownMenuItem>
-                                            <UserIcon className="mr-2 h-4 w-4" />
-                                            <span>Profile</span>
+                                        <DropdownMenuItem className="px-2 py-1.5 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+                                            <UserIcon className="mr-2 h-4 w-4 text-gray-500 dark:text-gray-400" />
+                                            <span className="text-gray-700 dark:text-gray-300">Profile</span>
                                         </DropdownMenuItem>
                                     )}
-                                    <DropdownMenuItem onClick={toggleMode}>
+                                    <DropdownMenuItem onClick={toggleMode} className="px-2 py-1.5 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
                                         {mode === "light" ? (
                                             <>
-                                                <Moon className="mr-2 h-4 w-4 text-slate-500" />
-                                                <span>Dark Mode</span>
+                                                <Moon className="mr-2 h-4 w-4 text-gray-500 dark:text-gray-400" />
+                                                <span className="text-gray-700 dark:text-gray-300">Dark Mode</span>
                                             </>
                                         ) : (
                                             <>
                                                 <Sun className="mr-2 h-4 w-4 text-amber-500" />
-                                                <span>Light Mode</span>
+                                                <span className="text-gray-700 dark:text-gray-300">Light Mode</span>
                                             </>
                                         )}
                                     </DropdownMenuItem>
                                     <Link href="/">
-                                        <DropdownMenuItem>
-                                            <MessageCircleMore className="mr-2 h-4 w-4" />
-                                            <span>Chats</span>
+                                        <DropdownMenuItem className="px-2 py-1.5 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+                                            <MessageCircleMore className="mr-2 h-4 w-4 text-gray-500 dark:text-gray-400" />
+                                            <span className="text-gray-700 dark:text-gray-300">Chats</span>
                                         </DropdownMenuItem>
                                     </Link>
                                 </DropdownMenuGroup>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem onClick={logOut}>
-                                    <LogOut className="mr-2 h-4 w-4" />
-                                    <span>Log out</span>
+                                <DropdownMenuSeparator className="my-1 border-gray-200 dark:border-gray-700" />
+                                <DropdownMenuItem onClick={logOut} className="px-2 py-1.5 cursor-pointer hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors">
+                                    <LogOut className="mr-2 h-4 w-4 text-red-500 dark:text-red-400" />
+                                    <span className="text-red-600 dark:text-red-400">Log out</span>
                                 </DropdownMenuItem>
                             </DropdownMenuContent>
                         </DropdownMenu>
