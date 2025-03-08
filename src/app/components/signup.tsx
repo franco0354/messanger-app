@@ -25,16 +25,18 @@ export default function SignUp() {
                 console.log("Data saved successfully!");
             })
             .catch((error) => {
-                console.log("The write failed...");
+                console.log("The write failed...", error);
             });
         createUserWithEmailAndPassword(auth, email, password)
             .then(async (userCredential) => {
                 const user = userCredential.user;
-
+                console.log("The write failed...", user);
             })
             .catch((error) => {
                 const errorCode = error.code;
+                console.log("The write failed...", errorCode);
                 const errorMessage = error.message;
+                console.log("The write failed...", errorMessage);
                 // ..
             });
 

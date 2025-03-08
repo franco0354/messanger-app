@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { getAuth, signInWithPopup, GoogleAuthProvider, FacebookAuthProvider, createUserWithEmailAndPassword } from "firebase/auth"
+import { getAuth, signInWithPopup, GoogleAuthProvider, FacebookAuthProvider} from "firebase/auth"
 import { getDatabase, ref, update } from "firebase/database"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import type React from "react"
@@ -92,7 +92,7 @@ export function Login03() {
               <Input id="password" type="password" placeholder="Password" required value={password} onChange={(e) => setPassword(e.target.value)} />
               <Button type="submit" className="w-full" onClick={SignInWithEmail}>Login</Button>
               <div className="text-center text-sm">
-                Don&apos;t have an account? <Button variant="link" onClick={handleCreateAccount} className="m-0 p-0 cursor-pointer text-blue-500 underline">Sign up</Button>
+                Don't have an account? <Button variant="link" onClick={handleCreateAccount} className="m-0 p-0 cursor-pointer text-blue-500 underline">Sign up</Button>
               </div>
             </div>
             <div className="flex justify-center gap-2 mt-4">
