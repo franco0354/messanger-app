@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Messenger Games",
-  description: "A social media platform for games",
+  title: "Chat App",
+  description: "A chat app for your friends",
 };
 
 export default function RootLayout({

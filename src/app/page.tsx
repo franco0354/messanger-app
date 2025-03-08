@@ -12,8 +12,9 @@ import {
   User as UserIcon,
   Moon,
   Sun,
-} from "lucide-react"
 
+} from "lucide-react"
+import Link from "next/link";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -63,7 +64,7 @@ export default function Home() {
 
   useEffect(() => {
     if (!isClient) return;
-    
+
     safeLocalStorage.setItem("mode", mode);
     if (mode === "dark") {
       document.body.classList.add("dark");
@@ -96,6 +97,7 @@ export default function Home() {
   if (!user) {
     return <Login03 />;
   }
+  const RemoveEmail = user.email?.replace("@gmail.com", "")
 
   return (
     <div className={`h-screen ${mode === "dark" ? "dark" : ""}`}>
@@ -127,10 +129,19 @@ export default function Home() {
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
-                  <DropdownMenuItem>
-                    <UserIcon className="mr-2 h-4 w-4" />
-                    <span>Profile</span>
-                  </DropdownMenuItem>
+                  {user.email ? (
+                    <Link href={`/${RemoveEmail}`}>
+                       <DropdownMenuItem>
+                      <UserIcon className="mr-2 h-4 w-4" />
+                      <span>Profile</span>
+                    </DropdownMenuItem>
+                    </Link>
+                  ) : (
+                    <DropdownMenuItem>
+                      <UserIcon className="mr-2 h-4 w-4" />
+                      <span>Profile</span>
+                    </DropdownMenuItem>
+                  )}
                   <DropdownMenuItem onClick={toggleMode}>
                     {mode === "light" ? (
                       <>
