@@ -6,11 +6,9 @@ import ChatBox from "./components/chatbox";
 import { Login03 } from "./components/login-03";
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { safeLocalStorage } from "@/lib/utils";
 import {
-  CreditCard,
-  Keyboard,
   LogOut,
-  Settings,
   User as UserIcon,
   Moon,
   Sun,
@@ -25,10 +23,39 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+
 export default function Home() {
-  const auth = getAuth();
   const [user, setUser] = useState<User | null>(null);
+  const [isClient, setIsClient] = useState(false);
+  const auth = getAuth();
   const [mode, setMode] = useState(localStorage.getItem("mode") || "light");
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isClient) return;
+
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      if (currentUser) {
+        setUser(currentUser);
+        // Use safe localStorage
+        safeLocalStorage.setItem('user', JSON.stringify(currentUser));
+      } else {
+        setUser(null);
+        safeLocalStorage.removeItem('user');
+      }
+    });
+
+    // Try to get user from localStorage on mount
+    const savedUser = safeLocalStorage.getItem('user');
+    if (savedUser) {
+      setUser(JSON.parse(savedUser));
+    }
+
+    return () => unsubscribe();
+  }, [auth, isClient]);
 
   useEffect(() => {
     localStorage.setItem("mode", mode);
@@ -44,32 +71,25 @@ export default function Home() {
   const toggleMode = () => {
     setMode(mode === "light" ? "dark" : "light");
   };
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      if (currentUser) {
-        setUser(currentUser);
-      } else {
-        setUser(null);
-      }
-    });
-
-    return () => unsubscribe();
-  }, [auth]);
 
   const logOut = () => {
     signOut(auth).then(() => {
       setUser(null);
+      safeLocalStorage.removeItem('user');
       console.log("Signed out successfully");
     }).catch((error) => {
       console.error("Sign out error:", error);
     });
   }
 
+  // Don't render anything until we're on the client
+  if (!isClient) {
+    return null;
+  }
+
   if (!user) {
     return <Login03 />;
   }
-
-
 
   return (
     <div className={`h-screen ${mode === "dark" ? "dark" : ""}`}>

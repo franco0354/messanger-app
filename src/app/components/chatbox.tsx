@@ -2,7 +2,8 @@
 import { FiSend, FiPaperclip } from "react-icons/fi";
 import { getAuth } from "firebase/auth";
 import { getDatabase, ref, push, onValue } from "firebase/database";
-import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "firebase/storage";
+import { getStorage, ref as storageRef, uploadBytes, getDownloadURL, StorageError } from "firebase/storage";
+import { FirebaseError } from "firebase/app";
 import "@/lib/firebase";
 import { useEffect, useState, useRef } from "react";
 import Image from "next/image";
@@ -88,7 +89,6 @@ export default function ChatBox() {
       if (message.trim()) {
         messageData.message = message;
         setMessage("");
-       
       }
 
       if (messageData.message || messageData.imageUrl) {
@@ -98,7 +98,13 @@ export default function ChatBox() {
         console.log("No content to send.");
       }
     } catch (error) {
-      console.error("Error sending message:", error);
+      if (error instanceof FirebaseError) {
+        console.error("Firebase error:", error.message);
+      } else if (error instanceof StorageError) {
+        console.error("Storage error:", error.message);
+      } else {
+        console.error("Error sending message:", error);
+      }
     }
   };
 

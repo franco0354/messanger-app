@@ -1,39 +1,58 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { getAuth, signInWithPopup, GoogleAuthProvider, FacebookAuthProvider, signInWithEmailAndPassword } from "firebase/auth"
 import { getDatabase, ref, update } from "firebase/database"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { FirebaseError } from "firebase/app"
 import type React from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { toast } from "sonner"
 import "@/lib/firebase"
 import SignUp from "./signup"
+import { safeLocalStorage } from "@/lib/utils"
 
 export function Login03() {
   const [isLoading, setIsLoading] = useState(false)
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [createAccount, setCreateAccount] = useState(false)
+  const [isClient, setIsClient] = useState(false)
   const auth = getAuth()
   const db = getDatabase()
+
+  useEffect(() => {
+    setIsClient(true)
+  }, [])
+
+  // Helper function to sanitize email for Firebase path
+  const sanitizeEmail = (email: string) => {
+    return email.replace(/[.#$[\]]/g, "_");
+  }
+
   const signInWithGoogle = async () => {
     try {
       setIsLoading(true)
       const provider = new GoogleAuthProvider()
       const result = await signInWithPopup(auth, provider)
       const user = result.user
-      const RemoveEmail = user.email?.replace("@gmail.com", "")
-      await update(ref(db, 'users/' + RemoveEmail), {
+      const sanitizedEmail = sanitizeEmail(user.email || "")
+
+      await update(ref(db, 'users/' + sanitizedEmail), {
         username: user.displayName,
         email: user.email,
         profile_picture: user.photoURL
       })
 
+      safeLocalStorage.setItem('user', JSON.stringify(user))
       toast.success("Signed in successfully with Google!")
-    } catch (error: any) {
-      toast.error(error.message || "Failed to sign in with Google")
+    } catch (error) {
+      if (error instanceof FirebaseError) {
+        toast.error(error.message)
+      } else {
+        toast.error("Failed to sign in with Google")
+      }
     } finally {
       setIsLoading(false)
     }
@@ -44,17 +63,21 @@ export function Login03() {
       const provider = new FacebookAuthProvider();
       const result = await signInWithPopup(auth, provider)
       const user = result.user;
-      const RemoveEmail = user.email?.replace("@gmail.com", "")
+      const sanitizedEmail = sanitizeEmail(user.email || "")
 
-      await update(ref(db, 'users/' + RemoveEmail), {
+      await update(ref(db, 'users/' + sanitizedEmail), {
         username: user.displayName,
         email: user.email,
         profile_picture: user.photoURL
       })
 
       toast.success("Signed in successfully with Facebook!")
-    } catch (error: any) {
-      toast.error(error.message || "Failed to sign in with Facebook")
+    } catch (error) {
+      if (error instanceof FirebaseError) {
+        toast.error(error.message)
+      } else {
+        toast.error("Failed to sign in with Facebook")
+      }
     }
   }
 
@@ -67,13 +90,21 @@ export function Login03() {
 
       await signInWithEmailAndPassword(auth, email, password)
       toast.success("Signed in successfully!")
-    } catch (error: any) {
-      toast.error(error.message || "Failed to sign in")
+    } catch (error) {
+      if (error instanceof FirebaseError) {
+        toast.error(error.message)
+      } else {
+        toast.error("Failed to sign in")
+      }
     }
   }
 
   const handleCreateAccount = () => {
     setCreateAccount(!createAccount)
+  }
+
+  if (!isClient) {
+    return null;
   }
 
   return (
