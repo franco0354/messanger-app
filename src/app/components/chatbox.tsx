@@ -1,5 +1,5 @@
 "use client";
-import { FiSend, FiPaperclip } from "react-icons/fi";
+import { FiSend, FiPaperclip, FiChevronDown } from "react-icons/fi";
 import { getAuth } from "firebase/auth";
 import { getDatabase, ref, push, onValue } from "firebase/database";
 import { getStorage, ref as storageRef, uploadBytes, getDownloadURL, StorageError } from "firebase/storage";
@@ -22,7 +22,9 @@ export default function ChatBox() {
   const [data, setData] = useState<Message[]>([]);
   const [message, setMessage] = useState("");
   const [file, setFile] = useState<File | null>(null);
+  const [showScrollButton, setShowScrollButton] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const chatContainerRef = useRef<HTMLDivElement>(null);
   const auth = getAuth();
   const db = getDatabase();
   const storage = getStorage();
@@ -33,10 +35,31 @@ export default function ChatBox() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
+  // Handle scroll events to show/hide scroll button
+  const handleScroll = () => {
+    if (!chatContainerRef.current) return;
+
+    const { scrollTop, scrollHeight, clientHeight } = chatContainerRef.current;
+    const isNearBottom = scrollHeight - scrollTop - clientHeight < 100;
+    setShowScrollButton(!isNearBottom);
+  };
+
   // Scroll to bottom when messages change
   useEffect(() => {
-    scrollToBottom();
-  }, [data]);
+    const shouldAutoScroll = !showScrollButton;
+    if (shouldAutoScroll) {
+      scrollToBottom();
+    }
+  }, [data, showScrollButton]);
+
+  // Add scroll event listener
+  useEffect(() => {
+    const chatContainer = chatContainerRef.current;
+    if (chatContainer) {
+      chatContainer.addEventListener('scroll', handleScroll);
+      return () => chatContainer.removeEventListener('scroll', handleScroll);
+    }
+  }, []);
 
   // Fetch messages
   useEffect(() => {
@@ -110,81 +133,96 @@ export default function ChatBox() {
 
   return (
     <div className="flex flex-col h-full">
-    {/* Chat Messages */}
-    <div className="flex-1 overflow-y-auto p-4">
-      {data.map((item) => (
-        <div key={item.id} className={item.username === username ? "flex justify-end" : "flex justify-start"}>
-          <div className="relative">
-            <p className={`text-xs text-gray-500 font-semibold mt-2 mb-1 ${item.username === username ? "text-right mr-14" : "text-left ml-14"}`}>
-              {item.displayName}
-            </p>
-            <div className="flex items-center gap-2">
-              {item.photoURL ? (
-                <Image
-                  src={item.photoURL}
-                  alt={`${item.username}'s profile`}
-                  width={40}
-                  height={40}
-                  className={`rounded-full w-10 h-10 ${item.username === username ? "order-1" : ""}`}
-                />
-              ) : (
-                <div className={`mt-2 rounded-full bg-gray-200 w-10 h-10 ${item.username === username ? "order-1" : ""}`}></div>
-              )}
-              <div>
-                {item.message && (
-                <div className={`rounded-lg p-3 shadow-sm max-w-xs sm:max-w-md md:max-w-lg lg:max-w-xl ${item.username === username ? "bg-blue-500 text-white" : "bg-gray-200 text-gray-800"}`}>
-                <p className="break-words">{item.message}</p>
-              </div>
+      {/* Chat Messages */}
+      <div
+        ref={chatContainerRef}
+        className="flex-1 overflow-y-auto p-4 relative"
+      >
+        {data.map((item) => (
+          <div key={item.id} className={item.username === username ? "flex justify-end" : "flex justify-start"}>
+            <div className="relative">
+              <p className={`text-xs text-gray-500 font-semibold mt-2 mb-1 ${item.username === username ? "text-right mr-14" : "text-left ml-14"}`}>
+                {item.displayName}
+              </p>
+              <div  className={`flex gap-2 ${item.username === username ? "justify-end" : "justify-start"}`}>
+                {item.photoURL ? (
+                  <Image
+                    src={item.photoURL}
+                    alt={`${item.username}'s profile`}
+                    width={40}
+                    height={40}
+                    className={`rounded-full w-10 h-10 ${item.username === username ? "order-1" : ""}`}
+                  />
+                ) : (
+                  <div className={`mt-2 rounded-full bg-gray-200 w-10 h-10 ${item.username === username ? "order-1" : ""}`}></div>
                 )}
-                {item.imageUrl && (
-                  <Image src={item.imageUrl} alt="Uploaded image" width={100} height={100} className="mt-2 rounded-lg" />
-                )}
+                <div>
+                  {item.message && (
+                    <div className={`rounded-lg p-3 shadow-sm max-w-xs sm:max-w-md md:max-w-lg lg:max-w-xl ${item.username === username ? "bg-blue-500 text-white" : "bg-gray-200 text-gray-800"}`}>
+                      <p className="break-words">{item.message}</p>
+                    </div>
+                  )}
+                  {item.imageUrl && (
+                    <Image src={item.imageUrl} alt="Uploaded image" width={100} height={100} className="mt-2 rounded-lg" />
+                  )}
+                </div>
               </div>
+              <p className={`text-xs text-gray-500 mt-2 ${item.username === username ? "text-right mr-14" : "text-left ml-14"}`}>
+                {new Date(item.timestamp).toLocaleTimeString()}
+              </p>
             </div>
-            <p className={`text-xs text-gray-500 mt-2 ${item.username === username ? "text-right mr-14" : "text-left ml-14"}`}>
-              {new Date(item.timestamp).toLocaleTimeString()}
-            </p>
           </div>
-        </div>
-      ))}
-    </div>
+        ))}
+        <div ref={messagesEndRef} />
 
-    {/* Input Box */}
-    <div className="border-t border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 p-4">
-      <div className="flex items-center gap-2 max-w-4xl mx-auto">
-        {/* File Upload */}
-        <label className="cursor-pointer">
-          <FiPaperclip className="w-5 h-5 text-gray-500" />
-          <input type="file" className="hidden" onChange={(e) => setFile(e.target.files?.[0] || null)} />
-        </label>
-
-        {file && (
-          <div className="flex items-center gap-2">
-            <p className="text-sm text-gray-500">{file.name}</p>
-            <button className="text-sm text-red-500" onClick={() => setFile(null)}>Remove</button>
-          </div>
+        {/* Scroll to bottom button */}
+        {showScrollButton && (
+          <button
+            onClick={scrollToBottom}
+            className="fixed bottom-20 right-4 p-2 bg-blue-500 text-white rounded-full shadow-lg hover:bg-blue-600 transition-all duration-200 flex items-center justify-center"
+            aria-label="Scroll to bottom"
+          >
+            <FiChevronDown className="w-5 h-5" />
+          </button>
         )}
-        <textarea
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault();
-              handleSendMessage();
-            }
-          }}
+      </div>
 
-          placeholder="Type a message..."
-          className="flex-1 resize-none rounded-lg border border-gray-200 dark:border-gray-700 p-2 focus:outline-none focus:ring-2 focus:ring-blue-400 max-h-32"
-          rows={1}
-        />
+      {/* Input Box */}
+      <div className="border-t border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 p-4">
+        <div className="flex items-center gap-2 max-w-4xl mx-auto">
+          {/* File Upload */}
+          <label className="cursor-pointer">
+            <FiPaperclip className="w-5 h-5 text-gray-500" />
+            <input type="file" className="hidden" onChange={(e) => setFile(e.target.files?.[0] || null)} />
+          </label>
 
-        {/* Send Button */}
-        <button onClick={handleSendMessage} className="p-2 bg-blue-500 dark:bg-blue-600 hover:bg-blue-600 dark:hover:bg-blue-700 rounded-full transition-colors">
-          <FiSend className="w-5 h-5 text-white" />
-        </button>
+          {file && (
+            <div className="flex items-center gap-2">
+              <p className="text-sm text-gray-500">{file.name}</p>
+              <button className="text-sm text-red-500" onClick={() => setFile(null)}>Remove</button>
+            </div>
+          )}
+
+          <textarea
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                handleSendMessage();
+              }
+            }}
+            placeholder="Type a message..."
+            className="flex-1 resize-none rounded-lg border border-gray-200 dark:border-gray-700 p-2 focus:outline-none focus:ring-2 focus:ring-blue-400 max-h-32"
+            rows={1}
+          />
+
+          {/* Send Button */}
+          <button onClick={handleSendMessage} className="p-2 bg-blue-500 dark:bg-blue-600 hover:bg-blue-600 dark:hover:bg-blue-700 rounded-full transition-colors">
+            <FiSend className="w-5 h-5 text-white" />
+          </button>
+        </div>
       </div>
     </div>
-  </div>
   );
 }
