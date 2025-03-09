@@ -173,7 +173,7 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
                   <DialogHeader>
                     <DialogTitle className="text-2xl font-bold text-gray-900 dark:text-white">Edit Profile</DialogTitle>
                     <DialogDescription className="text-gray-600 dark:text-gray-400">
-                      Make changes to your profile here. Click save when you&apos;re done.
+                      Make changes to your profile here. Click save when you're done.
                     </DialogDescription>
                   </DialogHeader>
                   <div className="grid gap-4 py-4">

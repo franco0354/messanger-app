@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import '@/lib/firebase';
 import { getDatabase, ref, child, onValue } from "firebase/database";
+import { getAuth, onAuthStateChanged } from "firebase/auth";
 import Image from 'next/image';
 
 interface User {
@@ -12,7 +13,9 @@ interface User {
 
 export default function ChatSidebar() {
     const [users, setUsers] = useState<User[]>([])
-
+    const [search, setSearch] = useState<string>('')
+    const filteredUsers = users.filter((user) => user.username.toLowerCase().includes(search.toLowerCase()))
+    const auth = getAuth();
     useEffect(() => {
         const dbRef = ref(getDatabase());
         onValue(child(dbRef, `users/`), (snapshot) => {
@@ -25,23 +28,37 @@ export default function ChatSidebar() {
                     username: data[key].username
                 }))
                 setUsers(users)
-                /*     console.log(users) */
             } else {
                 console.log("No data available");
             }
         });
     }, []);
 
+    const user = auth.currentUser;
+    const RemoveEmail = user?.email?.replace("@gmail.com", "");
+    console.log(user)
+
+    useEffect(() => {
+        const unsubscribe = onAuthStateChanged(auth, (user) => {
+
+            if (user == null) {
+                window.location.replace("/");
+            }
+        });
+        return () => unsubscribe();
+    }, [auth]);
+
     return (
         <div className="hidden sm:block w-80 border-r border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
             <div className="p-4 border-b border-gray-200 dark:border-gray-800">
-                <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-200">Active Users</h2>
+                <input type="text" placeholder='Search' onChange={(e) => setSearch(e.target.value)} className='w-full p-2 rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500' />
             </div>
             <div className='overflow-y-auto max-h-[calc(100vh-5rem)]'>
-                {users.map((user) => (
-                    <div key={user.id}>
+                {filteredUsers.map((user) => (
+                    <div key={user.id} className={`${user.id == RemoveEmail ? 'hidden' : ''}`}>
                         {user.username && (
-                            <div className='hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors p-4 cursor-pointer border-b border-gray-100 dark:border-gray-800/50'>
+                            <div className="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors p-4 cursor-pointer border-b border-gray-100 dark:border-gray-800/50 ">
+                                <h1 className='text-2xl font-bold text-gray-900 dark:text-gray-100'></h1>
                                 <div className='flex items-center gap-3'>
                                     {user.photoURL ? (
                                         <div className="relative">

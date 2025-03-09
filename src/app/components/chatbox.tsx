@@ -63,7 +63,7 @@ export default function ChatBox() {
 
   // Fetch messages
   useEffect(() => {
-    const dbRef = ref(db, "users/messages");
+    const dbRef = ref(db, "messages");
 
     const unsubscribe = onValue(dbRef, (snapshot) => {
       if (snapshot.exists()) {
@@ -115,7 +115,7 @@ export default function ChatBox() {
       }
 
       if (messageData.message || messageData.imageUrl) {
-        await push(ref(db, "users/messages"), messageData);
+        await push(ref(db, "messages"), messageData);
         console.log("Message sent successfully!");
       } else {
         console.log("No content to send.");

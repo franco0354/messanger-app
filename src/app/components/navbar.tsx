@@ -154,6 +154,12 @@ export default function Home() {
                                             <span className="text-gray-700 dark:text-gray-300">Profile</span>
                                         </DropdownMenuItem>
                                     )}
+                                   <Link href="/">
+                                        <DropdownMenuItem className="px-2 py-1.5 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+                                            <MessageCircleMore className="mr-2 h-4 w-4 text-gray-500 dark:text-gray-400" />
+                                            <span className="text-gray-700 dark:text-gray-300">Chats</span>
+                                        </DropdownMenuItem>
+                                    </Link>
                                     <DropdownMenuItem onClick={toggleMode} className="px-2 py-1.5 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
                                         {mode === "light" ? (
                                             <>
@@ -167,12 +173,7 @@ export default function Home() {
                                             </>
                                         )}
                                     </DropdownMenuItem>
-                                    <Link href="/">
-                                        <DropdownMenuItem className="px-2 py-1.5 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
-                                            <MessageCircleMore className="mr-2 h-4 w-4 text-gray-500 dark:text-gray-400" />
-                                            <span className="text-gray-700 dark:text-gray-300">Chats</span>
-                                        </DropdownMenuItem>
-                                    </Link>
+                                    
                                 </DropdownMenuGroup>
                                 <DropdownMenuSeparator className="my-1 border-gray-200 dark:border-gray-700" />
                                 <DropdownMenuItem onClick={logOut} className="px-2 py-1.5 cursor-pointer hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors">
