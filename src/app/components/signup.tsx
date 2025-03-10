@@ -65,27 +65,91 @@ export default function SignUp() {
     }
 
     return (
-        <div>
-            <Card className=" p-6 shadow">
-                <CardHeader className="text-center">
-                    <CardTitle className="text-2xl font-semibold">Create Account</CardTitle>
-                    <CardDescription>Please Sign Up Your Account</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <div className="space-y-4">
-                        <div className="flex gap-2">
-                            <Input id="email" type="email" placeholder="m@example.com" required value={email} onChange={(e) => setEmail(e.target.value)} />
-                            <Input id="username" type="text" placeholder="username" required value={username} onChange={(e) => setUsername(e.target.value)} />
+        <Card className="border-0 shadow-none">
+            <CardHeader className="space-y-3 text-center">
+                <CardTitle className="text-3xl font-bold">Create Account</CardTitle>
+                <CardDescription className="text-base">Join our secure messaging platform</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+                <div className="space-y-4">
+                    <div className="space-y-2">
+                        <Input 
+                            id="username" 
+                            type="text" 
+                            placeholder="Username" 
+                            required 
+                            value={username} 
+                            onChange={(e) => setUsername(e.target.value)}
+                            className="h-11 px-4 transition-all duration-200 focus:ring-2 focus:ring-blue-500"
+                        />
+                    </div>
+                    <div className="space-y-2">
+                        <Input 
+                            id="email" 
+                            type="email" 
+                            placeholder="m@example.com" 
+                            required 
+                            value={email} 
+                            onChange={(e) => setEmail(e.target.value)}
+                            className="h-11 px-4 transition-all duration-200 focus:ring-2 focus:ring-blue-500"
+                        />
+                    </div>
+                    <div className="space-y-2">
+                        <Input 
+                            id="password" 
+                            type="password" 
+                            placeholder="Password" 
+                            required 
+                            value={password} 
+                            onChange={(e) => setPassword(e.target.value)}
+                            className="h-11 px-4 transition-all duration-200 focus:ring-2 focus:ring-blue-500"
+                        />
+                    </div>
+                    <div className="space-y-2">
+                        <Input 
+                            id="confirmPassword" 
+                            type="password" 
+                            placeholder="Confirm Password" 
+                            required 
+                            value={confirmPassword} 
+                            onChange={(e) => setConfirmPassword(e.target.value)}
+                            className="h-11 px-4 transition-all duration-200 focus:ring-2 focus:ring-blue-500"
+                        />
+                    </div>
+                    <Button 
+                        type="submit" 
+                        className="w-full h-11 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 transition-all duration-200"
+                        onClick={SignUpWithEmail}
+                    >
+                        Create Account
+                    </Button>
+                </div>
+
+                <div className="space-y-4">
+                    <div className="relative">
+                        <div className="absolute inset-0 flex items-center">
+                            <div className="w-full border-t border-gray-200 dark:border-gray-700"></div>
                         </div>
-                        <Input id="password" type="password" placeholder="Password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-                        <Input id="confirmPassword" type="password" placeholder="Confirm Password" required value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
-                        <Button type="submit" className="w-full" onClick={SignUpWithEmail}>SignUp</Button>
-                        <div className="text-center text-sm">
-                            Already have an account? <Button variant="link" onClick={handleSignUp} className="m-0 p-0 cursor-pointer text-blue-500 underline">Login</Button>
+                        <div className="relative flex justify-center text-sm">
+                            <span className="px-2 bg-white dark:bg-zinc-900 text-gray-500">Already registered?</span>
                         </div>
                     </div>
-                </CardContent>
-            </Card>
-        </div>
+
+                    <div className="text-center">
+                        <Button 
+                            variant="link" 
+                            onClick={handleSignUp} 
+                            className="text-blue-600 hover:text-blue-700 font-medium"
+                        >
+                            Sign in to your account
+                        </Button>
+                    </div>
+                </div>
+
+                <div className="text-xs text-center text-gray-500">
+                    By creating an account, you agree to our Terms of Service and Privacy Policy
+                </div>
+            </CardContent>
+        </Card>
     );
 }

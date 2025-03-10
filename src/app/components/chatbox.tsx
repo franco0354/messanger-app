@@ -1,12 +1,14 @@
 "use client";
-import { FiSend, FiPaperclip, FiChevronDown } from "react-icons/fi";
+import { FiSend, FiPaperclip, FiChevronDown, FiMoreHorizontal } from "react-icons/fi";
+import { Trash } from "lucide-react";
 import { getAuth } from "firebase/auth";
-import { getDatabase, ref, push, onValue } from "firebase/database";
+import { getDatabase, ref, push, onValue, remove } from "firebase/database";
 import { getStorage, ref as storageRef, uploadBytes, getDownloadURL, StorageError } from "firebase/storage";
 import { FirebaseError } from "firebase/app";
 import "@/lib/firebase";
 import { useEffect, useState, useRef } from "react";
 import Image from "next/image";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 interface Message {
   id: string;
@@ -17,8 +19,6 @@ interface Message {
   displayName?: string;
   imageUrl?: string;
 }
-
-
 
 export default function ChatBox() {
   const [data, setData] = useState<Message[]>([]);
@@ -133,6 +133,16 @@ export default function ChatBox() {
     }
   };
 
+  // Add this new function to handle message deletion
+  const handleDeleteMessage = async (messageId: string) => {
+    try {
+      await remove(ref(db, `messages/${messageId}`));
+      console.log("Message deleted successfully!");
+    } catch (error) {
+      console.error("Error deleting message:", error);
+    }
+  };
+
   return (
     <div className="flex flex-col h-full">
       {/* Chat Messages */}
@@ -142,11 +152,12 @@ export default function ChatBox() {
       >
         {data.map((item) => (
           <div key={item.id} className={item.username === username ? "flex justify-end mb-6" : "flex justify-start mb-6"}>
-            <div className="relative">
+            <div className="relative group">
               <p className={`text-xs text-gray-500 dark:text-gray-400 font-semibold mb-1 ${item.username === username ? "text-right mr-14" : "text-left ml-14"}`}>
                 {item.displayName}
               </p>
               <div className={`flex gap-3 ${item.username === username ? "justify-end" : "justify-start"}`}>
+
                 {item.photoURL ? (
                   <Image
                     src={item.photoURL}
@@ -160,11 +171,10 @@ export default function ChatBox() {
                 )}
                 <div>
                   {item.message && (
-                    <div className={`rounded-2xl p-4 shadow-sm max-w-xs sm:max-w-md md:max-w-lg lg:max-w-xl ${
-                      item.username === username 
-                        ? "bg-blue-500 text-white" 
+                    <div className={`rounded-2xl p-4 shadow-sm max-w-xs sm:max-w-md md:max-w-lg lg:max-w-xl ${item.username === username
+                        ? "bg-blue-500 text-white"
                         : "bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 border border-gray-100 dark:border-gray-700"
-                    }`}>
+                      }`}>
                       <p className="break-words text-sm">{item.message}</p>
                     </div>
                   )}
@@ -175,9 +185,29 @@ export default function ChatBox() {
                   )}
                 </div>
               </div>
-              <p className={`text-xs text-gray-400 dark:text-gray-500 mt-1 ${item.username === username ? "text-right mr-14" : "text-left ml-14"}`}>
-                {new Date(item.timestamp).toLocaleTimeString()}
-              </p>
+              <div className="flex justify-end gap-2">
+                {item.username === username && (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button className="cursor-pointer">
+                        <FiMoreHorizontal className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-[200px]">
+                      <DropdownMenuItem
+                        onClick={() => handleDeleteMessage(item.id)}
+                        className="text-red-600 dark:text-red-400 focus:text-red-600 dark:focus:text-red-400"
+                      >
+                        <Trash className="mr-2 h-4 w-4" />
+                        Delete
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
+                <p className={`text-xs text-gray-400 dark:text-gray-500 mt-1 ${item.username === username ? "text-right mr-14" : "text-left ml-14"}`}>
+                  {new Date(item.timestamp).toLocaleTimeString()}
+                </p>
+              </div>
             </div>
           </div>
         ))}
@@ -226,8 +256,8 @@ export default function ChatBox() {
           />
 
           {/* Send Button */}
-          <button 
-            onClick={handleSendMessage} 
+          <button
+            onClick={handleSendMessage}
             className="p-3 bg-blue-500 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 rounded-xl transition-colors shadow-md"
           >
             <FiSend className="w-5 h-5 text-white" />
