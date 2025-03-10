@@ -18,6 +18,8 @@ interface Message {
   imageUrl?: string;
 }
 
+
+
 export default function ChatBox() {
   const [data, setData] = useState<Message[]>([]);
   const [message, setMessage] = useState("");
