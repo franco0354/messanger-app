@@ -1,5 +1,4 @@
 "use client"
-
 import { useState, useEffect } from "react"
 import { getAuth, signInWithPopup, GoogleAuthProvider, FacebookAuthProvider, signInWithEmailAndPassword } from "firebase/auth"
 import { getDatabase, ref, update } from "firebase/database"
@@ -41,7 +40,8 @@ export function Login03() {
       await update(ref(db, 'users/' + email), {
         username: user.displayName,
         email: user.email,
-        profile_picture: user.photoURL
+        profile_picture: user.photoURL,
+        isOnline: true
       })
 
       safeLocalStorage.setItem('user', JSON.stringify(user))
@@ -109,7 +109,7 @@ export function Login03() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-zinc-900 to-zinc-800 flex items-center justify-center p-4 lg:p-8">
       <div className="w-full max-w-6xl flex flex-col lg:flex-row bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl overflow-hidden">
-        {/* Left side - Hero section */}
+     
         <div className="hidden lg:flex flex-col w-1/2 p-12 text-white bg-gradient-to-br from-zinc-900 to-zinc-800">
           <div className="flex items-center text-xl font-medium">
             <svg className="mr-3 h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
@@ -135,7 +135,7 @@ export function Login03() {
           </div>
         </div>
 
-        {/* Right side - Login form */}
+     
         <div className="lg:w-1/2 p-6 lg:p-12">
           {createAccount ? (
             <SignUp />
@@ -216,7 +216,8 @@ export function Login03() {
                 </div>
 
                 <div className="text-center">
-                  <span className="text-sm text-gray-500">Don't have an account?</span>
+                
+                  <span className="text-sm text-gray-500">Don&apos;t have an account?</span>
                   <Button 
                     variant="link" 
                     onClick={handleCreateAccount} 

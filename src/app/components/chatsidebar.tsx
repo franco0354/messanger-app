@@ -9,6 +9,7 @@ interface User {
     email: string;
     photoURL: string;
     username: string;
+    isOnline: boolean;
 }
 
 export default function ChatSidebar() {
@@ -16,6 +17,7 @@ export default function ChatSidebar() {
     const [search, setSearch] = useState<string>('')
     const filteredUsers = users.filter((user) => user.username.toLowerCase().includes(search.toLowerCase()))
     const auth = getAuth();
+
     useEffect(() => {
         const dbRef = ref(getDatabase());
         onValue(child(dbRef, `users/`), (snapshot) => {
@@ -25,9 +27,12 @@ export default function ChatSidebar() {
                     id: key,
                     email: data[key].email,
                     photoURL: data[key].profile_picture,
-                    username: data[key].username
+                    username: data[key].username,
+                    isOnline: data[key].isOnline
                 }))
                 setUsers(users)
+          
+
             } else {
                 console.log("No data available");
             }
@@ -36,7 +41,7 @@ export default function ChatSidebar() {
 
     const user = auth.currentUser;
     const RemoveEmail = user?.email?.replace("@gmail.com", "");
-    console.log(user)
+
 
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (user) => {
@@ -47,6 +52,7 @@ export default function ChatSidebar() {
         });
         return () => unsubscribe();
     }, [auth]);
+
 
     return (
         <div className="hidden sm:block w-80 border-r border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
@@ -69,14 +75,24 @@ export default function ChatSidebar() {
                                                 height={40}
                                                 className="rounded-full border-2 border-gray-200 dark:border-gray-700"
                                             />
-                                            <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white dark:border-gray-900"></div>
+                                            {user.isOnline ? (
+                                                <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white dark:border-gray-900"></div>
+                                            ) : (
+                                                <div className="absolute bottom-0 right-0 w-3 h-3 bg-gray-500 rounded-full border-2 border-white dark:border-gray-900"></div>
+                                            )}
                                         </div>
                                     ) : (
                                         <div className="relative">
                                             <div className="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-700"></div>
-                                            <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white dark:border-gray-900"></div>
+                                            {user.isOnline ? (
+                                                <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white dark:border-gray-900"></div>
+                                            ) : (
+                                                <div className="absolute bottom-0 right-0 w-3 h-3 bg-gray-500 rounded-full border-2 border-white dark:border-gray-900"></div>
+                                            )}
                                         </div>
                                     )}
+
+
                                     <div className='flex flex-col'>
                                         <p className='text-sm font-medium text-gray-900 dark:text-gray-100'>{user.username}</p>
                                         <p className='text-xs text-gray-500 dark:text-gray-400'>{user.email}</p>

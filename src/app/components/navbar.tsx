@@ -23,11 +23,14 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Login03 } from "./login-03";
+import { getDatabase,update,ref } from "firebase/database";
+
 
 export default function Home() {
     const [user, setUser] = useState<User | null>(null);
     const [isClient, setIsClient] = useState(false);
     const [mode, setMode] = useState<string>("light");
+    const db = getDatabase();
     const auth = getAuth();
 
     useEffect(() => {
@@ -82,12 +85,15 @@ export default function Home() {
         setMode(mode === "light" ? "dark" : "light");
 
     };
+    
 
     const logOut = () => {
         signOut(auth).then(() => {
             setUser(null);
             safeLocalStorage.removeItem('user');
-
+            update(ref(db, `users/${RemoveEmail}`), {
+                isOnline: false
+            })
             console.log("Signed out successfully");
         }).catch((error) => {
             console.error("Sign out error:", error);
