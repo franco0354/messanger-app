@@ -25,9 +25,6 @@ export function Login03() {
     setIsClient(true)
   }, [])
 
-  // Helper function to sanitize email for Firebase path
- 
-
   const signInWithGoogle = async () => {
     try {
       setIsLoading(true)
@@ -64,10 +61,12 @@ export function Login03() {
       const user = result.user;
       const email = user.email?.replace("@gmail.com", "")
 
+      
       await update(ref(db, 'users/' + email), {
         username: user.displayName,
         email: user.email,
-        profile_picture: user.photoURL
+        profile_picture: user.photoURL,
+        isOnline: true
       })
 
       toast.success("Signed in successfully with Facebook!")
@@ -190,7 +189,7 @@ export function Login03() {
                 <div className="flex justify-center gap-4">
                   <Button 
                     variant="outline" 
-                    className="w-full hover:bg-gray-50 dark:hover:bg-zinc-800 transition-all duration-200" 
+                    className="w-full hover:bg-gray-50 cursor-pointer dark:hover:bg-zinc-800 transition-all duration-200" 
                     onClick={signInWithFacebook}
                   >
                     <svg className="w-5 h-5 mr-2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
@@ -201,7 +200,7 @@ export function Login03() {
                   </Button>
                   <Button 
                     variant="outline" 
-                    className="w-full hover:bg-gray-50 dark:hover:bg-zinc-800 transition-all duration-200" 
+                    className="w-full hover:bg-gray-50 cursor-pointer dark:hover:bg-zinc-800 transition-all duration-200" 
                     onClick={signInWithGoogle} 
                     disabled={isLoading}
                   >

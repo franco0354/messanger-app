@@ -1,7 +1,8 @@
 "use client";
 import { useState, useEffect, use } from "react";
 import { onAuthStateChanged, User, getAuth } from "firebase/auth";
-import { getDatabase, ref, child, get, push, update } from "firebase/database";
+import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "firebase/storage";
+import { getDatabase, ref as dbRef, child, get, push, update } from "firebase/database";
 import Image from "next/image";
 import "@/lib/firebase"
 import Nav from "../components/navbar";
@@ -13,11 +14,13 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
+import { FiPaperclip } from "react-icons/fi";
 
 interface UserData {
   email?: string;
   profile_picture?: string;
   username?: string;
+  editProfilePicture?: string;
 }
 
 export default function UserProfile({ params }: { params: Promise<{ dynamicId: string }> }) {
@@ -28,9 +31,12 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
   const [user, setUser] = useState<User | null>(null);
   const [addFriend, setAddFriend] = useState(false);
   const [editName, setEditName] = useState("");
-  const [editProfilePicture, setEditProfilePicture] = useState("");
+  const [editEmail, setEditEmail] = useState("");
+  const [editProfilePicture, setEditProfilePicture] = useState<File | null>(null);
+  const [url, setUrl] = useState<string | null>(null);
   const db = getDatabase();
   const auth = getAuth();
+
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setUser(user);
@@ -45,8 +51,8 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
     const fetchData = async () => {
       try {
         setError(null);
-        const dbRef = ref(getDatabase());
-        const snapshot = await get(child(dbRef, `users/${resolvedParams.dynamicId}`));
+        const Ref = dbRef(getDatabase());
+        const snapshot = await get(child(Ref, `users/${resolvedParams.dynamicId}`));
         console.log(snapshot.val());
         if (snapshot.exists()) {
           setUserData(snapshot.val());
@@ -63,27 +69,6 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
     };
     fetchData();
   }, [resolvedParams.dynamicId, auth]);
-
-  const handleUpdateProfile = async () => {
-    if (!user?.email) return;
-    
-    const userEmail = user.email.replace("@gmail.com", "");
-    const updates: Partial<UserData> = {};
-    
-    if (editName) updates.username = editName;
-    if (editProfilePicture) updates.profile_picture = editProfilePicture;
-    
-    try {
-      await update(ref(db, `users/${userEmail}`), updates);
-      // Refresh user data
-      const snapshot = await get(child(ref(db), `users/${userEmail}`));
-      if (snapshot.exists()) {
-        setUserData(snapshot.val());
-      }
-    } catch (error) {
-      console.error("Error updating profile:", error);
-    }
-  };
 
   if (loading) {
     return (
@@ -122,11 +107,11 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
 
   const ButtonAddFriend = () => {
     const name = user?.email
-    
+
     const Removename = name?.replace("@gmail.com", "")
     setAddFriend(!addFriend)
-    push(ref(db, `users/${Removename}/AddFriends/`), {
-     AddFriend: addFriend
+    push(dbRef(db, `users/${Removename}/AddFriends/`), {
+      AddFriend: addFriend
     })
       .then(() => {
         console.log("Data saved successfully!");
@@ -136,6 +121,26 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
       });
   }
 
+  const handleUpdateProfile = async () => {
+    const storage = getStorage();
+    // 'file' comes from the Blob or File API
+    if (editProfilePicture) {
+      // Upload file to Firebase Storage
+      const fileRef = storageRef(storage, `images/${Date.now()}_${editProfilePicture}`);
+      await uploadBytes(fileRef, editProfilePicture);
+      const url = await getDownloadURL(fileRef);
+      setUrl(url);
+      const Removename = user?.email?.replace("@gmail.com", "")
+
+      await update(dbRef(db, 'users/' + Removename), {
+        username: editName,
+        email: editEmail,
+        profile_picture: url,
+      })
+    }
+  }
+
+
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-200">
       <Nav />
@@ -143,11 +148,11 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 space-y-6">
           <div className="flex items-center space-x-4">
             <div className="relative">
-              <Image 
-                src={userData.profile_picture || ''} 
-                alt="Profile" 
-                width={80} 
-                height={80} 
+              <Image
+                src={userData.profile_picture || ''}
+                alt="Profile"
+                width={80}
+                height={80}
                 className="rounded-full border-2 border-slate-200  dark:border-slate-800"
               />
             </div>
@@ -158,12 +163,12 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
               <p className="text-gray-600 dark:text-gray-300">{userData.email || 'Not provided'}</p>
             </div>
           </div>
-          
+
           <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
             {userData.email === user?.email ? (
               <Dialog>
                 <DialogTrigger asChild>
-                  <button 
+                  <button
                     className="w-full sm:w-auto px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-all duration-200 font-medium dark:bg-blue-600 dark:hover:bg-blue-700"
                   >
                     Edit Profile
@@ -179,7 +184,7 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
                   <div className="grid gap-4 py-4">
                     <div className="space-y-2">
                       <label htmlFor="name" className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                        Name
+                        Username
                       </label>
                       <input
                         id="name"
@@ -191,17 +196,24 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
                       />
                     </div>
                     <div className="space-y-2">
-                      <label htmlFor="profile_picture" className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                        Profile Picture URL
+                      <label htmlFor="name" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                        Email
                       </label>
                       <input
-                        id="profile_picture"
+                        id="name"
                         type="text"
-                        placeholder={userData.profile_picture || "Enter profile picture URL"}
-                        value={editProfilePicture}
-                        onChange={(e) => setEditProfilePicture(e.target.value)}
+                        placeholder={userData.email || "Enter your email"}
+                        value={editEmail}
+                        onChange={(e) => setEditEmail(e.target.value)}
                         className="w-full px-3 py-2 border rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500"
                       />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+                        <p>  Profile Picture</p>
+                        <input type="file" className="hidden" onChange={(e) => setEditProfilePicture(e.target.files?.[0] || null)} />
+                        <FiPaperclip />
+                      </label>
                     </div>
                     <button
                       onClick={handleUpdateProfile}
@@ -213,11 +225,11 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
                 </DialogContent>
               </Dialog>
             ) : userData.email !== user?.email ? (
-              <button 
-                onClick={() => ButtonAddFriend()} 
+              <button
+                onClick={() => ButtonAddFriend()}
                 className={`w-full sm:w-auto px-6 py-3 rounded-lg transition-all duration-200 font-medium
-                  ${addFriend 
-                    ? 'bg-red-500 text-white hover:bg-red-600 dark:bg-red-600 dark:hover:bg-red-700' 
+                  ${addFriend
+                    ? 'bg-red-500 text-white hover:bg-red-600 dark:bg-red-600 dark:hover:bg-red-700'
                     : 'bg-green-500 text-white hover:bg-green-600 dark:bg-green-600 dark:hover:bg-green-700'
                   }`}
               >
