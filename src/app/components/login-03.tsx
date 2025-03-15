@@ -1,7 +1,7 @@
 "use client"
 import { useState, useEffect } from "react"
 import { getAuth, signInWithPopup, GoogleAuthProvider, FacebookAuthProvider, signInWithEmailAndPassword } from "firebase/auth"
-import { getDatabase, ref, update } from "firebase/database"
+import { getDatabase, ref, child, get, update } from "firebase/database"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { FirebaseError } from "firebase/app"
 import type React from "react"
@@ -18,28 +18,50 @@ export function Login03() {
   const [password, setPassword] = useState("")
   const [createAccount, setCreateAccount] = useState(false)
   const [isClient, setIsClient] = useState(false)
+  const [data, setData] = useState<[]>([])
   const auth = getAuth()
   const db = getDatabase()
+  const user = auth.currentUser;
 
   useEffect(() => {
     setIsClient(true)
   }, [])
+
+
+
+
+
 
   const signInWithGoogle = async () => {
     try {
       setIsLoading(true)
       const provider = new GoogleAuthProvider()
       const result = await signInWithPopup(auth, provider)
-      const user = result.user 
+      const user = result.user
 
+      const dbRef = ref(getDatabase());
       const email = user.email?.replace("@gmail.com", "")
+      get(child(dbRef, `users/${email}`)).then((snapshot) => {
+        if (snapshot.exists()) {
+         const data = snapshot.val()
+         setData(data)
+        } else {
+          console.log("No data available");
+        }
+      }).catch((error) => {
+        console.error(error);
+      });
 
-      await update(ref(db, 'users/' + email), {
-        username: user.displayName,
-        email: user.email,
-        profile_picture: user.photoURL,
-        isOnline: true
-      })
+      if (data == data) {
+        console.log("Do You have an email")
+      } else {
+        await update(ref(db, 'users/' + email), {
+          username: user.displayName,
+          email: user.email,
+          profile_picture: user.photoURL,
+          isOnline: true
+        })
+      }
 
       safeLocalStorage.setItem('user', JSON.stringify(user))
       toast.success("Signed in successfully with Google!")
@@ -61,7 +83,7 @@ export function Login03() {
       const user = result.user;
       const email = user.email?.replace("@gmail.com", "")
 
-      
+
       await update(ref(db, 'users/' + email), {
         username: user.displayName,
         email: user.email,
@@ -108,7 +130,7 @@ export function Login03() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-zinc-900 to-zinc-800 flex items-center justify-center p-4 lg:p-8">
       <div className="w-full max-w-6xl flex flex-col lg:flex-row bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl overflow-hidden">
-     
+
         <div className="hidden lg:flex flex-col w-1/2 p-12 text-white bg-gradient-to-br from-zinc-900 to-zinc-800">
           <div className="flex items-center text-xl font-medium">
             <svg className="mr-3 h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
@@ -134,7 +156,7 @@ export function Login03() {
           </div>
         </div>
 
-     
+
         <div className="lg:w-1/2 p-6 lg:p-12">
           {createAccount ? (
             <SignUp />
@@ -147,29 +169,29 @@ export function Login03() {
               <CardContent className="space-y-6">
                 <div className="space-y-4">
                   <div className="space-y-2">
-                    <Input 
-                      id="email" 
-                      type="email" 
-                      placeholder="m@example.com" 
-                      required 
-                      value={email} 
+                    <Input
+                      id="email"
+                      type="email"
+                      placeholder="m@example.com"
+                      required
+                      value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       className="h-11 px-4 transition-all duration-200 focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Input 
-                      id="password" 
-                      type="password" 
-                      placeholder="Password" 
-                      required 
-                      value={password} 
+                    <Input
+                      id="password"
+                      type="password"
+                      placeholder="Password"
+                      required
+                      value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       className="h-11 px-4 transition-all duration-200 focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
-                  <Button 
-                    type="submit" 
+                  <Button
+                    type="submit"
                     className="w-full h-11 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 transition-all duration-200"
                     onClick={SignInWithEmail}
                   >
@@ -187,9 +209,9 @@ export function Login03() {
                 </div>
 
                 <div className="flex justify-center gap-4">
-                  <Button 
-                    variant="outline" 
-                    className="w-full hover:bg-gray-50 cursor-pointer dark:hover:bg-zinc-800 transition-all duration-200" 
+                  <Button
+                    variant="outline"
+                    className="w-full hover:bg-gray-50 cursor-pointer dark:hover:bg-zinc-800 transition-all duration-200"
                     onClick={signInWithFacebook}
                   >
                     <svg className="w-5 h-5 mr-2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
@@ -198,10 +220,10 @@ export function Login03() {
                     </svg>
                     Facebook
                   </Button>
-                  <Button 
-                    variant="outline" 
-                    className="w-full hover:bg-gray-50 cursor-pointer dark:hover:bg-zinc-800 transition-all duration-200" 
-                    onClick={signInWithGoogle} 
+                  <Button
+                    variant="outline"
+                    className="w-full hover:bg-gray-50 cursor-pointer dark:hover:bg-zinc-800 transition-all duration-200"
+                    onClick={signInWithGoogle}
                     disabled={isLoading}
                   >
                     <svg className="w-5 h-5 mr-2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
@@ -215,11 +237,11 @@ export function Login03() {
                 </div>
 
                 <div className="text-center">
-                
+
                   <span className="text-sm text-gray-500">Don&apos;t have an account?</span>
-                  <Button 
-                    variant="link" 
-                    onClick={handleCreateAccount} 
+                  <Button
+                    variant="link"
+                    onClick={handleCreateAccount}
                     className="text-blue-600 hover:text-blue-700 font-medium"
                   >
                     Sign up
