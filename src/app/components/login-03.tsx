@@ -21,16 +21,10 @@ export function Login03() {
   const [data, setData] = useState<[]>([])
   const auth = getAuth()
   const db = getDatabase()
-  const user = auth.currentUser;
-
+ 
   useEffect(() => {
     setIsClient(true)
   }, [])
-
-
-
-
-
 
   const signInWithGoogle = async () => {
     try {
