@@ -18,44 +18,58 @@ export function Login03() {
   const [password, setPassword] = useState("")
   const [createAccount, setCreateAccount] = useState(false)
   const [isClient, setIsClient] = useState(false)
-  const [data, setData] = useState<[]>([])
   const auth = getAuth()
   const db = getDatabase()
- 
+  const dbRef = ref(getDatabase());
+
   useEffect(() => {
     setIsClient(true)
   }, [])
 
   const signInWithGoogle = async () => {
     try {
+
+
       setIsLoading(true)
       const provider = new GoogleAuthProvider()
       const result = await signInWithPopup(auth, provider)
       const user = result.user
 
-      const dbRef = ref(getDatabase());
-      const email = user.email?.replace("@gmail.com", "")
-      get(child(dbRef, `users/${email}`)).then((snapshot) => {
+
+      const Remove_email = user.email?.replace("@gmail.com", "")
+      get(child(dbRef, `users/${Remove_email}`)).then((snapshot) => {
         if (snapshot.exists()) {
-         const data = snapshot.val()
-         setData(data)
+          const dataVal = snapshot.val()
+          const test = dataVal.username
+          const data = test == Remove_email
+          console.log(data)
+          if (test == Remove_email) {
+            console.log("You have an email already")
+          } else {
+            update(ref(db, 'users/' + Remove_email), {
+              username: Remove_email,
+              name: user.displayName,
+              email: user.email,
+              profile_picture: user.photoURL,
+              isOnline: true
+            })
+          }
         } else {
           console.log("No data available");
+          update(ref(db, 'users/' + Remove_email), {
+            username: Remove_email,
+            name: user.displayName,
+            email: user.email,
+            profile_picture: user.photoURL,
+            isOnline: true
+          })
         }
       }).catch((error) => {
         console.error(error);
       });
 
-      if (data == data) {
-        console.log("Do You have an email")
-      } else {
-        await update(ref(db, 'users/' + email), {
-          username: user.displayName,
-          email: user.email,
-          profile_picture: user.photoURL,
-          isOnline: true
-        })
-      }
+
+
 
       safeLocalStorage.setItem('user', JSON.stringify(user))
       toast.success("Signed in successfully with Google!")

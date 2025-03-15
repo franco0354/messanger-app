@@ -133,8 +133,8 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
       const Removename = user?.email?.replace("@gmail.com", "")
 
       await update(dbRef(db, 'users/' + Removename), {
-        username: editName,
-        email: editEmail,
+        // username: editName,
+        // email: editEmail,
         profile_picture: url,
       })
     }
@@ -153,7 +153,7 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
                 alt="Profile"
                 width={80}
                 height={80}
-                className="rounded-full border-2 border-slate-200  dark:border-slate-800"
+                className="rounded-full border-2 aspect-square border-slate-200  dark:border-slate-800"
               />
             </div>
             <div className="space-y-2">

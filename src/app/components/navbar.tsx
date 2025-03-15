@@ -23,15 +23,17 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Login03 } from "./login-03";
-import { getDatabase,update,ref } from "firebase/database";
+import { getDatabase, ref, child, get, update } from "firebase/database"
 
 
 export default function Home() {
     const [user, setUser] = useState<User | null>(null);
     const [isClient, setIsClient] = useState(false);
     const [mode, setMode] = useState<string>("light");
+    const [profile, setProfile] = useState("")
     const db = getDatabase();
     const auth = getAuth();
+    const dbRef = ref(getDatabase());
 
     useEffect(() => {
         setIsClient(true);
@@ -43,19 +45,33 @@ export default function Home() {
     }, []);
 
     useEffect(() => {
+        const Remove_Email = user?.email?.replace("@gmail.com", "")
+        get(child(dbRef, `users/${Remove_Email}`)).then((snapshot) => {
+            if (snapshot.exists()) {
+                const dataVal = snapshot.val()
+                setProfile(dataVal.profile_picture)
+                console.log(profile)
+            } else {
+                console.log("No data available");
+            }
+        })
+    })
+
+
+    useEffect(() => {
         if (!isClient) return;
 
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
             if (currentUser) {
                 setUser(currentUser);
                 safeLocalStorage.setItem('user', JSON.stringify(currentUser));
-                
+
             } else {
                 setUser(null);
                 safeLocalStorage.removeItem('user');
                 document.body.classList.add("light");
                 document.body.classList.remove("dark");
-          
+
             }
         });
 
@@ -85,7 +101,7 @@ export default function Home() {
         setMode(mode === "light" ? "dark" : "light");
 
     };
-    
+
 
     const logOut = () => {
         signOut(auth).then(() => {
@@ -122,14 +138,14 @@ export default function Home() {
                     <div className="flex items-center gap-3">
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                                {user.photoURL ? (
+                                {profile ? (
                                     <div className="relative">
                                         <Image
-                                            src={user.photoURL}
+                                            src={profile}
                                             alt="user profile"
                                             width={40}
                                             height={40}
-                                            className="rounded-full cursor-pointer border-2 border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-400 transition-colors"
+                                            className="rounded-full aspect-square cursor-pointer border-2 border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-400 transition-colors"
                                         />
                                         <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white dark:border-gray-900"></div>
                                     </div>
@@ -160,7 +176,7 @@ export default function Home() {
                                             <span className="text-gray-700 dark:text-gray-300">Profile</span>
                                         </DropdownMenuItem>
                                     )}
-                                   <Link href="/">
+                                    <Link href="/">
                                         <DropdownMenuItem className="px-2 py-1.5 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
                                             <MessageCircleMore className="mr-2 h-4 w-4 text-gray-500 dark:text-gray-400" />
                                             <span className="text-gray-700 dark:text-gray-300">Chats</span>
@@ -179,7 +195,7 @@ export default function Home() {
                                             </>
                                         )}
                                     </DropdownMenuItem>
-                                    
+
                                 </DropdownMenuGroup>
                                 <DropdownMenuSeparator className="my-1 border-gray-200 dark:border-gray-700" />
                                 <DropdownMenuItem onClick={logOut} className="px-2 py-1.5 cursor-pointer hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors">
