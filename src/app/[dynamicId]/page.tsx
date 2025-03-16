@@ -37,6 +37,8 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
   const db = getDatabase();
   const auth = getAuth();
 
+  console.log(url)
+
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setUser(user);
