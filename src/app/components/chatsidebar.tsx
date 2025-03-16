@@ -73,7 +73,7 @@ export default function ChatSidebar() {
                                                 alt={`${user.username}'s profile`}
                                                 width={40}
                                                 height={40}
-                                                className="rounded-full border-2 border-gray-200 dark:border-gray-700"
+                                                className="rounded-full aspect-square border-2 border-gray-200 dark:border-gray-700"
                                             />
                                             {user.isOnline ? (
                                                 <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white dark:border-gray-900"></div>

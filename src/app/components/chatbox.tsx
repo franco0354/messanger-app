@@ -2,7 +2,7 @@
 import { FiSend, FiPaperclip, FiChevronDown, FiMoreHorizontal } from "react-icons/fi";
 import { Trash } from "lucide-react";
 import { getAuth } from "firebase/auth";
-import { getDatabase, ref, push, onValue, remove } from "firebase/database";
+import { getDatabase, ref, push, onValue, remove, child, get } from "firebase/database";
 import { getStorage, ref as storageRef, uploadBytes, getDownloadURL, StorageError } from "firebase/storage";
 import { FirebaseError } from "firebase/app";
 import "@/lib/firebase";
@@ -27,6 +27,8 @@ export default function ChatBox() {
   const [showScrollButton, setShowScrollButton] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
+  const [profile, setProfile] = useState("")
+  const dbRef = ref(getDatabase());
   const auth = getAuth();
   const db = getDatabase();
   const storage = getStorage();
@@ -63,6 +65,23 @@ export default function ChatBox() {
     }
   }, []);
 
+  //fetch profile pictures
+  useEffect(() => {
+    const Remove_Email = user?.email?.replace("@gmail.com", "")
+    get(child(dbRef, `users/${Remove_Email}`)).then((snapshot) => {
+      if (snapshot.exists()) {
+        const dataVal = snapshot.val()
+        setProfile(dataVal.profile_picture)
+
+        console.log(dataVal.profile_picture)
+      } else {
+        console.log("No data available");
+      }
+    })
+  })
+
+
+
   // Fetch messages
   useEffect(() => {
     const dbRef = ref(db, "messages");
@@ -79,13 +98,20 @@ export default function ChatBox() {
           imageUrl: (value as Message).imageUrl
         }));
         setData(messages);
+        console.log(messages)
       } else {
         setData([]);
       }
     });
 
+
+
     return () => unsubscribe();
   }, [db]);
+
+
+
+
 
   // Handle sending messages
   const handleSendMessage = async () => {
@@ -94,9 +120,11 @@ export default function ChatBox() {
       return;
     }
 
+
+
     const messageData: Partial<Message> = {
       username,
-      photoURL: user.photoURL || "",
+      photoURL: profile || "",
       timestamp: Date.now(),
       displayName: user.displayName || "",
     };
@@ -172,8 +200,8 @@ export default function ChatBox() {
                 <div>
                   {item.message && (
                     <div className={`rounded-2xl p-4 shadow-sm max-w-xs sm:max-w-md md:max-w-lg lg:max-w-xl ${item.username === username
-                        ? "bg-blue-500 text-white"
-                        : "bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 border border-gray-100 dark:border-gray-700"
+                      ? "bg-blue-500 text-white"
+                      : "bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 border border-gray-100 dark:border-gray-700"
                       }`}>
                       <p className="break-words text-sm">{item.message}</p>
                     </div>
