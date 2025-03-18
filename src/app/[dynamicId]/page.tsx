@@ -14,7 +14,9 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import { FiPaperclip } from "react-icons/fi";
+import { FiPaperclip, FiCamera } from "react-icons/fi";
+import { fileURLToPath } from "url";
+import { Files } from "lucide-react";
 
 interface UserData {
   email?: string;
@@ -133,10 +135,7 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
       const url = await getDownloadURL(fileRef);
       setUrl(url);
       const Removename = user?.email?.replace("@gmail.com", "")
-
       await update(dbRef(db, 'users/' + Removename), {
-        // username: editName,
-        // email: editEmail,
         profile_picture: url,
       })
     }
@@ -157,6 +156,36 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
                 height={80}
                 className="rounded-full border-2 aspect-square border-slate-200  dark:border-slate-800"
               />
+              <Dialog>
+                <DialogTrigger asChild>
+                  <button><FiCamera /></button>
+                </DialogTrigger>
+                <DialogContent>
+                  <div className="space-y-2">
+                    <label className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+                      <p>  Profile Picture</p>
+                      <input type="file" className="hidden" onChange={(e) => setEditProfilePicture(e.target.files?.[0] || null)} />
+                      <FiPaperclip />
+                    </label>
+                  </div>
+                  <DialogHeader>
+                    <DialogTitle className="text-2xl font-bold text-gray-900 dark:text-white">Edit Profile</DialogTitle>
+                    <DialogDescription className="text-gray-600 dark:text-gray-400">
+                      Make changes to your profile here. Click save when you&apos;re done.
+                    </DialogDescription>
+                  </DialogHeader>
+                  {editProfilePicture && (
+                    <Image width={52} height={52} src={editProfilePicture.name} alt="" />
+                  )}
+                  <button
+                    onClick={handleUpdateProfile}
+                    className="w-full px-4 py-2 mt-4 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-all duration-200 font-medium dark:bg-blue-600 dark:hover:bg-blue-700"
+                  >
+                    Save Changes
+                  </button>
+                </DialogContent>
+              </Dialog>
+
             </div>
             <div className="space-y-2">
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
@@ -210,19 +239,6 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
                         className="w-full px-3 py-2 border rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500"
                       />
                     </div>
-                    <div className="space-y-2">
-                      <label className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-300">
-                        <p>  Profile Picture</p>
-                        <input type="file" className="hidden" onChange={(e) => setEditProfilePicture(e.target.files?.[0] || null)} />
-                        <FiPaperclip />
-                      </label>
-                    </div>
-                    <button
-                      onClick={handleUpdateProfile}
-                      className="w-full px-4 py-2 mt-4 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-all duration-200 font-medium dark:bg-blue-600 dark:hover:bg-blue-700"
-                    >
-                      Save Changes
-                    </button>
                   </div>
                 </DialogContent>
               </Dialog>
