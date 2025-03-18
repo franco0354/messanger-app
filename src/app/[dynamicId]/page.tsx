@@ -1,8 +1,7 @@
 "use client";
 import { useState, useEffect, use } from "react";
 import { onAuthStateChanged, User, getAuth } from "firebase/auth";
-import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "firebase/storage";
-import { getDatabase, ref as dbRef, child, onValue, push, update } from "firebase/database";
+import { getDatabase, ref as dbRef, child, onValue, push} from "firebase/database";
 import Image from "next/image";
 import "@/lib/firebase"
 import Nav from "../components/navbar";
@@ -14,8 +13,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import { FiCamera, FiUpload } from "react-icons/fi";
-import { Pen } from "lucide-react";
 import EditProfilePictures from "./edit-profile-picture";
 
 interface UserData {
@@ -34,7 +31,6 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
   const [addFriend, setAddFriend] = useState(false);
   const [editName, setEditName] = useState("");
   const [editEmail, setEditEmail] = useState("");
-  const [editProfilePicture, setEditProfilePicture] = useState<File | null>(null);
   const [url, setUrl] = useState<string | null>(null);
   const db = getDatabase();
   const auth = getAuth();
@@ -55,10 +51,10 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
   useEffect(() => {
     setError(null);
     setLoading(true);
-
+  
     const db = getDatabase();
     const userRef = child(dbRef(db), `users/${resolvedParams.dynamicId}`);
-
+  
     const unsubscribe = onValue(
       userRef,
       (snapshot) => {
@@ -76,7 +72,7 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
         setLoading(false);
       }
     );
-
+  
     return () => unsubscribe(); // Limpieza para evitar fugas de memoria
   }, [resolvedParams.dynamicId, auth]);
 
@@ -131,23 +127,6 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
         console.log("The write failed...", error);
       });
   }
-
-  const handleUpdateProfile = async () => {
-    const storage = getStorage();
-    // 'file' comes from the Blob or File API
-    if (editProfilePicture) {
-      // Upload file to Firebase Storage
-      const fileRef = storageRef(storage, `images/${Date.now()}_${editProfilePicture}`);
-      await uploadBytes(fileRef, editProfilePicture);
-      const url = await getDownloadURL(fileRef);
-      setUrl(url);
-      const Removename = user?.email?.replace("@gmail.com", "")
-      await update(dbRef(db, 'users/' + Removename), {
-        profile_picture: url,
-      })
-    }
-  }
-
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-200">
