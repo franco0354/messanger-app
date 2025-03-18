@@ -269,6 +269,7 @@ export default function ChatBox() {
             </div>
           )}
 
+          
           <textarea
             value={message}
             onChange={(e) => setMessage(e.target.value)}
@@ -277,6 +278,7 @@ export default function ChatBox() {
                 e.preventDefault();
                 handleSendMessage();
               }
+              
             }}
             placeholder="Type a message..."
             className="flex-1 resize-none rounded-xl bg-transparent p-2 focus:outline-none focus:ring-2 focus:ring-blue-400 dark:focus:ring-blue-500 text-gray-800 dark:text-gray-200 placeholder-gray-500 dark:placeholder-gray-400 max-h-32"

@@ -1,0 +1,128 @@
+import { useState, useEffect, use } from "react";
+import { onAuthStateChanged, User, getAuth } from "firebase/auth";
+import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "firebase/storage";
+import { getDatabase, ref as dbRef, child, onValue, update } from "firebase/database";
+import Image from "next/image";
+import "@/lib/firebase"
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from "@/components/ui/dialog"
+import { FiCamera, FiUpload } from "react-icons/fi";
+import { Pen } from "lucide-react";
+
+interface UserData {
+    email?: string;
+    profile_picture?: string;
+    username?: string;
+    editProfilePicture?: string;
+}
+
+export default function editProfilePicture() {
+    const [userData] = useState<UserData | null>(null);
+    const [loading] = useState(true);
+    const [error] = useState<string | null>(null);
+    const [user, setUser] = useState<User | null>(null);
+    const [editProfilePicture, setEditProfilePicture] = useState<File | null>(null);
+    const [url, setUrl] = useState<string | null>(null);
+    const db = getDatabase();
+    const auth = getAuth();
+
+    console.log(url)
+
+    useEffect(() => {
+        const unsubscribe = onAuthStateChanged(auth, (user) => {
+            setUser(user);
+            if (user == null) {
+
+                window.location.replace("/");
+            }
+        });
+        return () => unsubscribe();
+    }, [auth]);
+
+
+
+
+
+    const handleUpdateProfile = async () => {
+        const storage = getStorage();
+        // 'file' comes from the Blob or File API
+        if (editProfilePicture) {
+            // Upload file to Firebase Storage
+            const fileRef = storageRef(storage, `images/${Date.now()}_${editProfilePicture}`);
+            await uploadBytes(fileRef, editProfilePicture);
+            const url = await getDownloadURL(fileRef);
+            setUrl(url);
+            const Removename = user?.email?.replace("@gmail.com", "")
+            await update(dbRef(db, 'users/' + Removename), {
+                profile_picture: url,
+            })
+        }
+    }
+
+    return (
+        <Dialog>
+            <DialogTrigger asChild>
+                <div className="bg-gray-300 dark:bg-slate-500 pointer-cursor rounded-full w-7 h-7 flex justify-center place-items-center  absolute -mt-5  right-2  p-1">
+                    <button className="cursor-pointer"><FiCamera /></button>
+                </div>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle className="text-2xl font-bold text-gray-900 dark:text-white">Edit Profile</DialogTitle>
+                    <DialogDescription className="text-gray-600 dark:text-gray-400">
+                        Make changes to your profile here. Click save when you&apos;re done.
+                    </DialogDescription>
+                </DialogHeader>
+
+                {editProfilePicture == null ?
+                    <div className="space-y-2">
+                        <label className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-500">
+                            <input type="file" className="hidden" onChange={(e) => setEditProfilePicture(e.target.files?.[0] || null)} />
+                            <div className="w-full bg-gray-200 dark:bg-slate-900 shadow cursor-pointer flex justify-center place-items-center lg:h-64 h-32">
+                                <div>
+                                    <div className="flex justify-center">
+                                        <FiUpload size={32} />
+                                    </div>
+                                    Upload Profile Picture
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                    :
+                    <div className="relative">
+                        <div>
+                            <label className="absolute flex justify-center cursor-pointer place-items-center bg-slate-400/50  p-1 h-10 w-10 rounded-full">
+                                <input type="file" className="hidden" onChange={(e) => setEditProfilePicture(e.target.files?.[0] || null)} />
+                                <Pen width={32} className="text-gray-700" />
+                            </label>
+                        </div>
+                        {editProfilePicture && (
+                            <Image
+                                width={250}
+                                height={250}
+                                src={URL.createObjectURL(editProfilePicture)}
+                                className="w-full"
+                                alt="Profile Picture"
+                            />
+                        )}
+                    </div>
+                }
+                <DialogTrigger asChild>
+                    <button
+                        onClick={handleUpdateProfile}
+                        className="w-full px-4 py-2 mt-4 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-all duration-200 font-medium dark:bg-blue-600 dark:hover:bg-blue-700"
+                    >
+                        Save Changes
+                    </button>
+                </DialogTrigger>
+
+            </DialogContent>
+        </Dialog>
+    );
+}
