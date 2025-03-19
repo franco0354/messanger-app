@@ -20,8 +20,16 @@ interface Message {
   imageUrl?: string;
 }
 
+interface DataUser {
+  id: string;
+  username: string;
+  profile_picture: string;
+}
+
+
 export default function ChatBox() {
   const [data, setData] = useState<Message[]>([]);
+  const [userdata, setUserData] = useState<DataUser[]>([]);
   const [message, setMessage] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [showScrollButton, setShowScrollButton] = useState(false);
@@ -67,18 +75,17 @@ export default function ChatBox() {
 
   //fetch profile pictures
   useEffect(() => {
-    const Remove_Email = user?.email?.replace("@gmail.com", "")
-    get(child(dbRef, `users/${Remove_Email}`)).then((snapshot) => {
+    get(child(dbRef, `users/`)).then((snapshot) => {
       if (snapshot.exists()) {
-        const dataVal = snapshot.val()
-        setProfile(dataVal.profile_picture)
-
-        console.log(dataVal.profile_picture)
+        const data = snapshot.val()
+        const dataVal = Object.keys(data).map((key) => ({ id: key, username: data[key].username, profile_picture: data[key].profile_picture }))
+        setUserData(dataVal)
+        console.log(userdata)
       } else {
         console.log("No data available");
       }
     })
-  })
+  }, [data])
 
 
 
@@ -119,15 +126,13 @@ export default function ChatBox() {
       console.log("User not signed in.");
       return;
     }
-
-
-
     const messageData: Partial<Message> = {
       username,
       photoURL: profile || "",
       timestamp: Date.now(),
       displayName: user.displayName || "",
     };
+
 
     try {
       if (file) {
@@ -161,6 +166,7 @@ export default function ChatBox() {
     }
   };
 
+
   // Add this new function to handle message deletion
   const handleDeleteMessage = async (messageId: string) => {
     try {
@@ -174,6 +180,7 @@ export default function ChatBox() {
   return (
     <div className="flex flex-col h-full">
       {/* Chat Messages */}
+
       <div
         ref={chatContainerRef}
         className="flex-1 overflow-y-auto p-4 relative bg-gray-50 dark:bg-gray-900"
@@ -185,18 +192,31 @@ export default function ChatBox() {
                 {item.displayName}
               </p>
               <div className={`flex gap-3 ${item.username === username ? "justify-end" : "justify-start"}`}>
-
                 {item.photoURL ? (
-                  <Image
-                    src={item.photoURL}
-                    alt={`${item.username}'s profile`}
-                    width={40}
-                    height={40}
-                    className={`rounded-full w-10 h-10 border-2 border-white dark:border-gray-800 shadow-md ${item.username === username ? "order-1" : ""}`}
-                  />
-                ) : (
-                  <div className={`mt-2 rounded-full bg-gray-200 dark:bg-gray-700 w-10 h-10 ${item.username === username ? "order-1" : ""}`}></div>
-                )}
+                  <div>
+                    {userdata.map((datas) => (
+                      <div key={datas.id}>
+                        {
+                          datas.username === item.username ? (
+                            <div>
+                              <Image src={datas.profile_picture} alt="Profile picture" width={32} height={32} className={`rounded-full w-10 h-10 border-2 border-white dark:border-gray-800 shadow-md ${item.username === username ? "order-1" : ""}`}
+                              />
+                              {datas.username}
+                              <br />
+                              {item.username}
+                            </div>
+                          ) : (
+                            <div>
+                            </div>
+                          )
+                        }
+                      </div>
+                    ))}
+                  </div>
+                )
+                  : (
+                    <div className={`mt-2 rounded-full bg-gray-200 dark:bg-gray-700 w-10 h-10 ${item.username === username ? "order-1" : ""}`}></div>
+                  )}
                 <div>
                   {item.message && (
                     <div className={`rounded-2xl p-4 shadow-sm max-w-xs sm:max-w-md md:max-w-lg lg:max-w-xl ${item.username === username
@@ -252,7 +272,6 @@ export default function ChatBox() {
           </button>
         )}
       </div>
-
       {/* Input Box */}
       <div className="border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-4 shadow-lg">
         <div className="flex items-center gap-3 max-w-4xl mx-auto bg-gray-50 dark:bg-gray-800 rounded-2xl p-3">
@@ -269,7 +288,7 @@ export default function ChatBox() {
             </div>
           )}
 
-          
+
           <textarea
             value={message}
             onChange={(e) => setMessage(e.target.value)}
@@ -278,7 +297,7 @@ export default function ChatBox() {
                 e.preventDefault();
                 handleSendMessage();
               }
-              
+
             }}
             placeholder="Type a message..."
             className="flex-1 resize-none rounded-xl bg-transparent p-2 focus:outline-none focus:ring-2 focus:ring-blue-400 dark:focus:ring-blue-500 text-gray-800 dark:text-gray-200 placeholder-gray-500 dark:placeholder-gray-400 max-h-32"

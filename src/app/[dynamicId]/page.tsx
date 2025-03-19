@@ -31,7 +31,7 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
   const [addFriend, setAddFriend] = useState(false);
   const [editName, setEditName] = useState("");
   const [editEmail, setEditEmail] = useState("");
-  const [url, setUrl] = useState<string | null>(null);
+  const [url] = useState<string | null>(null);
   const db = getDatabase();
   const auth = getAuth();
 
