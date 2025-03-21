@@ -60,7 +60,7 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
       (snapshot) => {
         if (snapshot.exists()) {
           setUserData(snapshot.val());
-          console.log(snapshot.val());
+       
         } else {
           setUserData(null);
         }

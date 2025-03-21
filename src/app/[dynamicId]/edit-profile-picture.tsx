@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { onAuthStateChanged, User, getAuth } from "firebase/auth";
 import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "firebase/storage";
-import { getDatabase, ref as dbRef, update } from "firebase/database";
+import { getDatabase, ref as dbRef, update, child, onValue } from "firebase/database";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import "@/lib/firebase"
@@ -21,17 +21,55 @@ export default function editProfilePicture() {
     const [user, setUser] = useState<User | null>(null);
     const [loading, setLoading] = useState(false);
     const [editProfilePicture, setEditProfilePicture] = useState<File | null>(null);
+    const [DataProfile, setDataProfile] = useState<DataUserProfile[]>([])
+    const [currentProfile, setCurrentProfile] = useState("")
     const [url, setUrl] = useState<string | null>(null);
     const db = getDatabase();
     const auth = getAuth();
+    const CurrentUser = auth.currentUser
+    const RemoveEmail = CurrentUser?.email?.replace("@gmail.com", "")
+    const storage = getStorage();
 
-    console.log(url)
+    interface DataUserProfile {
+        photoURL?: string
+    }
+
+
+    useEffect(() => {
+        const userRef = child(dbRef(db), `users/${RemoveEmail}`);
+        const unsubscribe = onValue(userRef, (snapshot) => {
+            if (snapshot.exists()) {
+                setCurrentProfile(snapshot.val().profile_picture);
+            } else {
+                console.log("No data Exists....");
+            }
+        });
+
+        return () => unsubscribe();
+    }, []); // No dependency on `currentProfile`
+
+    useEffect(() => {
+        if (!currentProfile) return;
+
+        const userRef = child(dbRef(db), "messages");
+        const unsubscribe = onValue(userRef, (snapshot) => {
+            if (snapshot.exists()) {
+                const data = snapshot.val();
+                const prof = Object.keys(data).map((item) => ({ photoURL: data[item].photoURL }));
+                setDataProfile(prof.filter((profile) => profile.photoURL === currentProfile))
+                // console.log(filtered);
+            } else {
+                console.log("No data Exists....");
+            }
+        });
+
+        return () => unsubscribe();
+    }, [currentProfile]); // Depend on `currentProfile`
 
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (user) => {
             setUser(user);
             if (user == null) {
-
                 window.location.replace("/");
             }
         });
@@ -39,30 +77,44 @@ export default function editProfilePicture() {
     }, [auth]);
 
     const handleUpdateProfile = async () => {
-        const storage = getStorage();
-        // 'file' comes from the Blob or File API
-        if (editProfilePicture) {
-            setLoading(true);
-            // Upload file to Firebase Storage
-            const fileRef = storageRef(storage, `images/${Date.now()}_${editProfilePicture}`);
-            await uploadBytes(fileRef, editProfilePicture);
-            const url = await getDownloadURL(fileRef);
-            setUrl(url);
-            const Removename = user?.email?.replace("@gmail.com", "")
-            await update(dbRef(db, 'users/' + Removename), {
-                profile_picture: url,
-            })
-            toast.success("Profile picture updated successfully")
-        }
-        setLoading(false);
-
         if (!editProfilePicture) {
-            toast.error("Please select a picture to update")
-            return
-        } else {
-            setEditProfilePicture(null)
+            toast.error("Please select a picture to update");
+            return;
         }
-    }
+
+        setLoading(true);
+        try {
+            const fileRef = storageRef(storage, `images/${Date.now()}_${editProfilePicture.name}`);
+            await uploadBytes(fileRef, editProfilePicture);
+            const newUrl = await getDownloadURL(fileRef);
+            setUrl(newUrl);
+
+            const userRef = dbRef(db, `users/${RemoveEmail}`);
+            await update(userRef, { profile_picture: newUrl });
+
+            // 🔥 Update only this user's messages, not all messages
+            const messagesRef = dbRef(db, "messages");
+            onValue(messagesRef, (snapshot) => {
+                if (snapshot.exists()) {
+                    const messages = snapshot.val();
+                    Object.keys(messages).forEach((key) => {
+                        if (messages[key].photoURL === currentProfile) {
+                            update(dbRef(db, `messages/`), { photoURL: newUrl });
+                        }
+                    });
+                }
+            });
+
+            toast.success("Profile picture updated successfully");
+            setEditProfilePicture(null);
+        } catch (error) {
+            console.error("Error updating profile:", error);
+            toast.error("Failed to update profile picture");
+        } finally {
+            setLoading(false);
+        }
+    };
+
 
     return (
         <Dialog>

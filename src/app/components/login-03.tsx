@@ -43,15 +43,20 @@ export function Login03() {
           const test = dataVal.username
           const data = test == Remove_email
           console.log(data)
+          
+          
           if (test == Remove_email) {
             console.log("You have an email already")
+            update(ref(db, 'users/' + Remove_email), {
+              isOnline: true
+            })
           } else {
             update(ref(db, 'users/' + Remove_email), {
               username: Remove_email,
               name: user.displayName,
               email: user.email,
               profile_picture: user.photoURL,
-              isOnline: true
+              isOnline: "true"
             })
           }
         } else {

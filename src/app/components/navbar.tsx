@@ -50,7 +50,7 @@ export default function Home() {
             if (snapshot.exists()) {
                 const dataVal = snapshot.val()
                 setProfile(dataVal.profile_picture)
-                console.log(profile)
+             
             } else {
                 console.log("No data available");
             }
