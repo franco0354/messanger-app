@@ -1,33 +1,68 @@
-"use client";
-import { getDatabase, ref, push } from "firebase/database";
-import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "firebase/storage";
-import { useState } from "react";
-import GetData from "./user1";
-import './firebasesdk'
+"use client"
+import { useEffect, useState } from "react";
 
 export default function Home() {
-  const [Input, setInput] = useState("");
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const db = getDatabase();
-    push(ref(db, 'users/james12'), {
-      username: Input,
-    })
-      .then(() => {
-        console.log("Data saved successfully!", Input);
-        setInput("");
-      })
-      .catch((error) => {
-        console.log(error);
-      });
+
+  const [datas, setDatas] = useState<DatasUser[]>([])
+
+  useEffect(() => {
+    const data = [{
+      username: "Franco Gregorio",
+      age: 20,
+      email: "francogregorio2004@gmail.com",
+      address: "calle 123 # 456, bogotá",
+      phone: "3123456789",
+      comment: [{ id: "asdAxFZa", content: "Lorem ipsum dolor sit amet." },
+      { id: "SDAScARHNYNss", content: "James adding another comment." }]
+    },
+    {
+      username: "James Garl",
+      age: 18,
+      email: "jamesgarl12@gmail.com",
+      address: "calle 123 # 456, bogotá",
+      phone: "3123456789",
+      comment: [{ id: "asdAxFZa", content: "Lorem ipsum dolor sit amet." },
+      { id: "SDAScARHNYNss", content: "James adding another comment." }]
+    }
+    ]
+    setDatas(data)
+
+    console.log(data)
+  }, [])
+
+  const currentUser = "Franco Gregorio"
+
+  interface DatasUser {
+    id?: string;
+    username?: string;
+    age?: number;
+    email?: string;
+    address?: string;
+    phone?: string;
+    comment?: { id: string; content?: string }[];
   }
+
+
+
   return (
     <div>
-      <form onSubmit={handleSubmit}>
-        <input type="text" value={Input} onChange={(e) => setInput(e.target.value)} />
-        <button type="submit">Submit</button>
-      </form>
-      <GetData />
+      <div>
+        {datas.map((user) => (
+          <div key={user.id} className={` ${currentUser == user.username ? "justify-items-end" : "justify-items-start"} `}>
+            <div>
+              <h2>{user.username}</h2>
+              <p>Age: {user.age}</p>
+              <p>Email: {user.email}</p>
+              <p>Address: {user.address}</p>
+              <p>Phone: {user.phone}</p>
+              <p>Comments:</p>
+              {user.comment?.map((comment) => (
+                <p key={comment.id}>{comment.content}</p>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
