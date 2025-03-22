@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
-import { onAuthStateChanged, User, getAuth } from "firebase/auth";
+import { onAuthStateChanged, getAuth } from "firebase/auth";
 import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "firebase/storage";
-import { getDatabase, ref as dbRef, update, child, onValue } from "firebase/database";
+import { getDatabase, ref as dbRef, update} from "firebase/database";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import "@/lib/firebase"
