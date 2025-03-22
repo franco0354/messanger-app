@@ -20,6 +20,11 @@ interface Message {
   imageUrl?: string;
 }
 
+interface UserData {
+  profile_picture?: string;
+  username?: string;
+}
+
 export default function ChatBox() {
   const [data, setData] = useState<Message[]>([]);
   const [message, setMessage] = useState("");
@@ -28,6 +33,7 @@ export default function ChatBox() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const [profile, setProfile] = useState("")
+  const [userData, setUserData] = useState<UserData[]>([])
   const dbRef = ref(getDatabase());
   const auth = getAuth();
   const db = getDatabase();
@@ -72,20 +78,29 @@ export default function ChatBox() {
       if (snapshot.exists()) {
         const dataVal = snapshot.val()
         setProfile(dataVal.profile_picture)
-
-        console.log(dataVal.profile_picture)
       } else {
         console.log("No data available");
       }
     })
-  })
+  }, [])
 
+  //get username and profile
+  useEffect(() => {
+    get(child(dbRef, `users/`)).then((snapshot) => {
+      if (snapshot.exists()) {
+        const dataVal = snapshot.val()
+        const data = Object.keys(dataVal).map((id) =>({username: dataVal[id].username, profile_picture: dataVal[id].profile_picture}))
+        setUserData(data)
+      } else {
+        console.log("No data available");
+      }
+    })
+  }, [])
 
 
   // Fetch messages
   useEffect(() => {
     const dbRef = ref(db, "messages");
-
     const unsubscribe = onValue(dbRef, (snapshot) => {
       if (snapshot.exists()) {
         const messages: Message[] = Object.entries(snapshot.val()).map(([key, value]) => ({
@@ -102,15 +117,8 @@ export default function ChatBox() {
         setData([]);
       }
     });
-
-
-
     return () => unsubscribe();
   }, [db]);
-
-
-
-
 
   // Handle sending messages
   const handleSendMessage = async () => {
@@ -118,6 +126,8 @@ export default function ChatBox() {
       console.log("User not signed in.");
       return;
     }
+
+
 
 
 
@@ -160,6 +170,7 @@ export default function ChatBox() {
     }
   };
 
+
   // Add this new function to handle message deletion
   const handleDeleteMessage = async (messageId: string) => {
     try {
@@ -170,6 +181,9 @@ export default function ChatBox() {
     }
   };
 
+  const getProfileImage = (username: string) => {
+    return userData.find(user => user.username === username)?.profile_picture || "";
+  };
   return (
     <div className="flex flex-col h-full">
       {/* Chat Messages */}
@@ -187,7 +201,8 @@ export default function ChatBox() {
 
                 {item.photoURL ? (
                   <Image
-                    src={item.photoURL}
+                    src={getProfileImage(item.username)}
+                    
                     alt={`${item.username}'s profile`}
                     width={40}
                     height={40}
@@ -268,7 +283,7 @@ export default function ChatBox() {
             </div>
           )}
 
-          
+
           <textarea
             value={message}
             onChange={(e) => setMessage(e.target.value)}
@@ -277,7 +292,7 @@ export default function ChatBox() {
                 e.preventDefault();
                 handleSendMessage();
               }
-              
+
             }}
             placeholder="Type a message..."
             className="flex-1 resize-none rounded-xl bg-transparent p-2 focus:outline-none focus:ring-2 focus:ring-blue-400 dark:focus:ring-blue-500 text-gray-800 dark:text-gray-200 placeholder-gray-500 dark:placeholder-gray-400 max-h-32"

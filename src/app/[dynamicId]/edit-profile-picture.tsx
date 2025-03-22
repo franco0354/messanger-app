@@ -55,8 +55,7 @@ export default function editProfilePicture() {
         const unsubscribe = onValue(userRef, (snapshot) => {
             if (snapshot.exists()) {
                 const data = snapshot.val();
-                const prof = Object.keys(data).map((item) => ({ photoURL: data[item].photoURL }));
-                setDataProfile(prof.filter((profile) => profile.photoURL === currentProfile))
+                   
                 // console.log(filtered);
             } else {
                 console.log("No data Exists....");
@@ -77,44 +76,32 @@ export default function editProfilePicture() {
     }, [auth]);
 
     const handleUpdateProfile = async () => {
-        if (!editProfilePicture) {
-            toast.error("Please select a picture to update");
-            return;
-        }
 
-        setLoading(true);
-        try {
-            const fileRef = storageRef(storage, `images/${Date.now()}_${editProfilePicture.name}`);
+        // 'file' comes from the Blob or File API
+        if (editProfilePicture) {
+            setLoading(true);
+            // Upload file to Firebase Storage
+            const fileRef = storageRef(storage, `images/${Date.now()}_${editProfilePicture}`);
             await uploadBytes(fileRef, editProfilePicture);
-            const newUrl = await getDownloadURL(fileRef);
-            setUrl(newUrl);
+            const url = await getDownloadURL(fileRef);
+            setUrl(url);
 
-            const userRef = dbRef(db, `users/${RemoveEmail}`);
-            await update(userRef, { profile_picture: newUrl });
 
-            // 🔥 Update only this user's messages, not all messages
-            const messagesRef = dbRef(db, "messages");
-            onValue(messagesRef, (snapshot) => {
-                if (snapshot.exists()) {
-                    const messages = snapshot.val();
-                    Object.keys(messages).forEach((key) => {
-                        if (messages[key].photoURL === currentProfile) {
-                            update(dbRef(db, `messages/`), { photoURL: newUrl });
-                        }
-                    });
-                }
-            });
-
-            toast.success("Profile picture updated successfully");
-            setEditProfilePicture(null);
-        } catch (error) {
-            console.error("Error updating profile:", error);
-            toast.error("Failed to update profile picture");
-        } finally {
-            setLoading(false);
+            const Removename = user?.email?.replace("@gmail.com", "")
+            await update(dbRef(db, 'users/' + Removename), {
+                profile_picture: url,
+            })
+            toast.success("Profile picture updated successfully")
         }
-    };
+        setLoading(false);
 
+        if (!editProfilePicture) {
+            toast.error("Please select a picture to update")
+            return
+        } else {
+            setEditProfilePicture(null)
+        }
+    }
 
     return (
         <Dialog>
