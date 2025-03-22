@@ -82,7 +82,7 @@ export default function ChatBox() {
         console.log("No data available");
       }
     })
-  }, [])
+  }, [dbRef, user?.email])
 
   //get username and profile
   useEffect(() => {
@@ -95,7 +95,7 @@ export default function ChatBox() {
         console.log("No data available");
       }
     })
-  }, [])
+  },  [dbRef])
 
 
   // Fetch messages

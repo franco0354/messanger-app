@@ -1,7 +1,7 @@
 "use client"
 import { useState, useEffect } from "react"
 import { getAuth, signInWithPopup, GoogleAuthProvider, FacebookAuthProvider, signInWithEmailAndPassword } from "firebase/auth"
-import { getDatabase, ref, child, get, update } from "firebase/database"
+import { getDatabase, ref, child, get, update, onValue } from "firebase/database"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { FirebaseError } from "firebase/app"
 import type React from "react"
@@ -18,12 +18,23 @@ export function Login03() {
   const [password, setPassword] = useState("")
   const [createAccount, setCreateAccount] = useState(false)
   const [isClient, setIsClient] = useState(false)
+  const [idNumber, setIdNumber] = useState("")
   const auth = getAuth()
   const db = getDatabase()
   const dbRef = ref(getDatabase());
 
   useEffect(() => {
     setIsClient(true)
+  }, [])
+
+
+  useEffect(() => {
+    const db = getDatabase();
+    const starCountRef = ref(db, 'usersNumber/');
+    onValue(starCountRef, (snapshot) => {
+      const data = snapshot.val(); 
+      setIdNumber(data.count + 1)
+    });
   }, [])
 
   const signInWithGoogle = async () => {
@@ -43,8 +54,8 @@ export function Login03() {
           const test = dataVal.username
           const data = test == Remove_email
           console.log(data)
-          
-          
+
+
           if (test == Remove_email) {
             console.log("You have an email already")
             update(ref(db, 'users/' + Remove_email), {
@@ -56,7 +67,7 @@ export function Login03() {
               name: user.displayName,
               email: user.email,
               profile_picture: user.photoURL,
-              isOnline: "true"
+             
             })
           }
         } else {
@@ -66,13 +77,16 @@ export function Login03() {
             name: user.displayName,
             email: user.email,
             profile_picture: user.photoURL,
+            idNumber: idNumber,
             isOnline: true
+          })
+          update(ref(db, 'usersNumber/'), {
+            count: idNumber,
           })
         }
       }).catch((error) => {
         console.error(error);
       });
-
 
 
 

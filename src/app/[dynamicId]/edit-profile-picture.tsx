@@ -17,58 +17,34 @@ import { FiCamera, FiUpload } from "react-icons/fi";
 import { Pen } from "lucide-react";
 import { toast } from "sonner";
 
-export default function editProfilePicture() {
-    const [user, setUser] = useState<User | null>(null);
+export default function EditProfilePicture() {  // Fixed component name
+    // const [user, setUser] = useState<User | null>(null);
     const [loading, setLoading] = useState(false);
     const [editProfilePicture, setEditProfilePicture] = useState<File | null>(null);
-    const [DataProfile, setDataProfile] = useState<DataUserProfile[]>([])
-    const [currentProfile, setCurrentProfile] = useState("")
-    const [url, setUrl] = useState<string | null>(null);
+    // const [currentProfile, setCurrentProfile] = useState("");
     const db = getDatabase();
     const auth = getAuth();
-    const CurrentUser = auth.currentUser
-    const RemoveEmail = CurrentUser?.email?.replace("@gmail.com", "")
+    const CurrentUser = auth.currentUser;
+    const RemoveEmail = CurrentUser?.email?.replace("@gmail.com", "");
     const storage = getStorage();
 
-    interface DataUserProfile {
-        photoURL?: string
-    }
+    // useEffect(() => {
+    //     if (!RemoveEmail) return;
 
+    //     const userRef = child(dbRef(db), `users/${RemoveEmail}`);
+    //     const unsubscribe = onValue(userRef, (snapshot) => {
+    //         if (snapshot.exists()) {
+    //             setCurrentProfile(snapshot.val().profile_picture);
+    //         }
+    //     });
 
-    useEffect(() => {
-        const userRef = child(dbRef(db), `users/${RemoveEmail}`);
-        const unsubscribe = onValue(userRef, (snapshot) => {
-            if (snapshot.exists()) {
-                setCurrentProfile(snapshot.val().profile_picture);
-            } else {
-                console.log("No data Exists....");
-            }
-        });
-
-        return () => unsubscribe();
-    }, []); // No dependency on `currentProfile`
-
-    useEffect(() => {
-        if (!currentProfile) return;
-
-        const userRef = child(dbRef(db), "messages");
-        const unsubscribe = onValue(userRef, (snapshot) => {
-            if (snapshot.exists()) {
-                const data = snapshot.val();
-                   
-                // console.log(filtered);
-            } else {
-                console.log("No data Exists....");
-            }
-        });
-
-        return () => unsubscribe();
-    }, [currentProfile]); // Depend on `currentProfile`
+    //     return () => unsubscribe();
+    // }, [RemoveEmail, db]); 
 
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (user) => {
-            setUser(user);
-            if (user == null) {
+            // setUser(user);
+            if (!user) {
                 window.location.replace("/");
             }
         });
@@ -76,33 +52,28 @@ export default function editProfilePicture() {
     }, [auth]);
 
     const handleUpdateProfile = async () => {
+        if (!editProfilePicture) {
+            toast.error("Please select a picture to update");
+            return;
+        }
 
-        // 'file' comes from the Blob or File API
-        if (editProfilePicture) {
-            setLoading(true);
-            // Upload file to Firebase Storage
-            const fileRef = storageRef(storage, `images/${Date.now()}_${editProfilePicture}`);
+        setLoading(true);
+        try {
+            const fileRef = storageRef(storage, `images/${Date.now()}_${editProfilePicture.name}`);
             await uploadBytes(fileRef, editProfilePicture);
             const url = await getDownloadURL(fileRef);
-            setUrl(url);
 
-
-            const Removename = user?.email?.replace("@gmail.com", "")
-            await update(dbRef(db, 'users/' + Removename), {
-                profile_picture: url,
-            })
-            toast.success("Profile picture updated successfully")
+            if (RemoveEmail) {
+                await update(dbRef(db, `users/${RemoveEmail}`), { profile_picture: url });
+            }
+            toast.success("Profile picture updated successfully");
+        } catch (error) {
+            toast.error("Failed to update profile picture." + error);
+        } finally {
+            setLoading(false);
+            setEditProfilePicture(null);
         }
-        setLoading(false);
-
-        if (!editProfilePicture) {
-            toast.error("Please select a picture to update")
-            return
-        } else {
-            setEditProfilePicture(null)
-        }
-    }
-
+    };
     return (
         <Dialog>
             <DialogTrigger asChild>
