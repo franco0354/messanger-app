@@ -18,29 +18,13 @@ import { Pen } from "lucide-react";
 import { toast } from "sonner";
 
 export default function EditProfilePicture() {  // Fixed component name
-    // const [user, setUser] = useState<User | null>(null);
     const [loading, setLoading] = useState(false);
     const [editProfilePicture, setEditProfilePicture] = useState<File | null>(null);
-    // const [currentProfile, setCurrentProfile] = useState("");
     const db = getDatabase();
     const auth = getAuth();
     const CurrentUser = auth.currentUser;
     const RemoveEmail = CurrentUser?.email?.replace("@gmail.com", "");
     const storage = getStorage();
-
-    // useEffect(() => {
-    //     if (!RemoveEmail) return;
-
-    //     const userRef = child(dbRef(db), `users/${RemoveEmail}`);
-    //     const unsubscribe = onValue(userRef, (snapshot) => {
-    //         if (snapshot.exists()) {
-    //             setCurrentProfile(snapshot.val().profile_picture);
-    //         }
-    //     });
-
-    //     return () => unsubscribe();
-    // }, [RemoveEmail, db]); 
-
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (user) => {
             // setUser(user);

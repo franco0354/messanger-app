@@ -46,7 +46,6 @@ export function Login03() {
       const result = await signInWithPopup(auth, provider)
       const user = result.user
 
-
       const Remove_email = user.email?.replace("@gmail.com", "")
       get(child(dbRef, `users/${Remove_email}`)).then((snapshot) => {
         if (snapshot.exists()) {
@@ -55,19 +54,10 @@ export function Login03() {
           const data = test == Remove_email
           console.log(data)
 
-
           if (test == Remove_email) {
             console.log("You have an email already")
             update(ref(db, 'users/' + Remove_email), {
               isOnline: true
-            })
-          } else {
-            update(ref(db, 'users/' + Remove_email), {
-              username: Remove_email,
-              name: user.displayName,
-              email: user.email,
-              profile_picture: user.photoURL,
-             
             })
           }
         } else {

@@ -31,6 +31,7 @@ export default function Home() {
     const [isClient, setIsClient] = useState(false);
     const [mode, setMode] = useState<string>("light");
     const [profile, setProfile] = useState("")
+    const [username, setUsername] = useState("")
     const db = getDatabase();
     const auth = getAuth();
     const dbRef = ref(getDatabase());
@@ -50,7 +51,7 @@ export default function Home() {
             if (snapshot.exists()) {
                 const dataVal = snapshot.val()
                 setProfile(dataVal.profile_picture)
-             
+                setUsername(dataVal.username)
             } else {
                 console.log("No data available");
             }
@@ -155,8 +156,8 @@ export default function Home() {
                             </DropdownMenuTrigger>
                             <DropdownMenuContent className="w-56 mt-2 p-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
                                 <DropdownMenuLabel className="px-2 py-1.5">
-                                    {user.displayName ? (
-                                        <p className="font-medium text-gray-900 dark:text-gray-100">{user.displayName}</p>
+                                    {username ? (
+                                        <p className="font-medium text-gray-900 dark:text-gray-100">{username}</p>
                                     ) : (
                                         <p className="font-medium text-gray-900 dark:text-gray-100">{RemoveEmail}</p>
                                     )}

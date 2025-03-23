@@ -18,11 +18,13 @@ interface Message {
   timestamp: number;
   displayName?: string;
   imageUrl?: string;
+  idNumber?: number;
 }
 
 interface UserData {
   profile_picture?: string;
   username?: string;
+  idNumber?: number;
 }
 
 export default function ChatBox() {
@@ -34,12 +36,14 @@ export default function ChatBox() {
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const [profile, setProfile] = useState("")
   const [userData, setUserData] = useState<UserData[]>([])
+  const [idNumber, setIdNumber] = useState(0);
   const dbRef = ref(getDatabase());
   const auth = getAuth();
   const db = getDatabase();
   const storage = getStorage();
   const user = auth.currentUser;
   const username = user?.email?.replace("@gmail.com", "");
+  const [messageToDelete, setMessageToDelete] = useState<string | null>(null);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -78,6 +82,7 @@ export default function ChatBox() {
       if (snapshot.exists()) {
         const dataVal = snapshot.val()
         setProfile(dataVal.profile_picture)
+        setIdNumber(dataVal.idNumber)
       } else {
         console.log("No data available");
       }
@@ -89,13 +94,13 @@ export default function ChatBox() {
     get(child(dbRef, `users/`)).then((snapshot) => {
       if (snapshot.exists()) {
         const dataVal = snapshot.val()
-        const data = Object.keys(dataVal).map((id) =>({username: dataVal[id].username, profile_picture: dataVal[id].profile_picture}))
+        const data = Object.keys(dataVal).map((id) => ({ username: dataVal[id].username, profile_picture: dataVal[id].profile_picture, idNumber: dataVal[id].idNumber }))
         setUserData(data)
       } else {
         console.log("No data available");
       }
     })
-  },  [dbRef])
+  }, [dbRef])
 
 
   // Fetch messages
@@ -110,7 +115,8 @@ export default function ChatBox() {
           photoURL: (value as Message).photoURL,
           timestamp: (value as Message).timestamp,
           displayName: (value as Message).displayName,
-          imageUrl: (value as Message).imageUrl
+          imageUrl: (value as Message).imageUrl,
+          idNumber: (value as Message).idNumber
         }));
         setData(messages);
       } else {
@@ -136,6 +142,7 @@ export default function ChatBox() {
       photoURL: profile || "",
       timestamp: Date.now(),
       displayName: user.displayName || "",
+      idNumber: idNumber || 0
     };
 
     try {
@@ -173,17 +180,31 @@ export default function ChatBox() {
 
   // Add this new function to handle message deletion
   const handleDeleteMessage = async (messageId: string) => {
+    setMessageToDelete(messageId);
+  };
+
+  // Add new function to confirm deletion
+  const confirmDelete = async () => {
+    if (!messageToDelete) return;
+
     try {
-      await remove(ref(db, `messages/${messageId}`));
+      await remove(ref(db, `messages/${messageToDelete}`));
       console.log("Message deleted successfully!");
+      setMessageToDelete(null);
     } catch (error) {
       console.error("Error deleting message:", error);
     }
   };
 
-  const getProfileImage = (username: string) => {
-    return userData.find(user => user.username === username)?.profile_picture || "";
+  const getProfileImage = (idNumber: number) => {
+    return userData.find(user => user.idNumber === idNumber)?.profile_picture || "";
   };
+
+  const getUsername = (idNumber: number) => {
+    return userData.find(user => user.idNumber === idNumber)?.username || "";
+  };
+
+
   return (
     <div className="flex flex-col h-full">
       {/* Chat Messages */}
@@ -195,14 +216,13 @@ export default function ChatBox() {
           <div key={item.id} className={item.username === username ? "flex justify-end mb-6" : "flex justify-start mb-6"}>
             <div className="relative group">
               <p className={`text-xs text-gray-500 dark:text-gray-400 font-semibold mb-1 ${item.username === username ? "text-right mr-14" : "text-left ml-14"}`}>
-                {item.displayName}
+                {getUsername(item.idNumber || 0)}
               </p>
               <div className={`flex gap-3 ${item.username === username ? "justify-end" : "justify-start"}`}>
 
                 {item.photoURL ? (
                   <Image
-                    src={getProfileImage(item.username)}
-                    
+                    src={getProfileImage(item.idNumber || 0)}
                     alt={`${item.username}'s profile`}
                     width={40}
                     height={40}
@@ -218,6 +238,7 @@ export default function ChatBox() {
                       : "bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 border border-gray-100 dark:border-gray-700"
                       }`}>
                       <p className="break-words text-sm">{item.message}</p>
+
                     </div>
                   )}
                   {item.imageUrl && (
@@ -227,7 +248,7 @@ export default function ChatBox() {
                   )}
                 </div>
               </div>
-              <div className="flex justify-end gap-2">
+              <div className={`flex gap-2 ${item.username === username ? "justify-end mr-14" : "justify-start ml-14"}`}>
                 {item.username === username && (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -246,9 +267,11 @@ export default function ChatBox() {
                     </DropdownMenuContent>
                   </DropdownMenu>
                 )}
-                <p className={`text-xs text-gray-400 dark:text-gray-500 mt-1 ${item.username === username ? "text-right mr-14" : "text-left ml-14"}`}>
-                  {new Date(item.timestamp).toLocaleTimeString()}
-                </p>
+                <div className={`text-xs text-gray-400 dark:text-gray-500 mt-1  `}>
+                  <p >
+                    {new Date(item.timestamp).toLocaleTimeString()}
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -308,6 +331,34 @@ export default function ChatBox() {
           </button>
         </div>
       </div>
+
+      {/* Add this confirmation dialog at the bottom of your return statement, before the closing div */}
+      {messageToDelete && (
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-[0.8px] flex items-center justify-center z-50">
+          <div className="bg-white dark:bg-gray-800 rounded-lg p-6 max-w-sm w-full mx-4">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
+              Delete Message
+            </h3>
+            <p className="text-gray-600 dark:text-gray-300 mb-6">
+              Are you sure you want to delete this message? This action cannot be undone.
+            </p>
+            <div className="flex justify-end gap-3">
+              <button
+                onClick={() => setMessageToDelete(null)}
+                className="px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={confirmDelete}
+                className="px-4 py-2 rounded-lg bg-red-500 hover:bg-red-600 text-white"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

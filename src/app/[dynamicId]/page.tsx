@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, use } from "react";
 import { onAuthStateChanged, User, getAuth } from "firebase/auth";
-import { getDatabase, ref as dbRef, child, onValue, push} from "firebase/database";
+import { getDatabase, ref as dbRef, child, onValue, push, update} from "firebase/database";
 import Image from "next/image";
 import "@/lib/firebase"
 import Nav from "../components/navbar";
@@ -14,6 +14,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import EditProfilePictures from "./edit-profile-picture";
+import { toast } from "sonner";
 
 interface UserData {
   email?: string;
@@ -47,6 +48,23 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
     });
     return () => unsubscribe();
   }, [auth]);
+
+  const handleUpdateProfile = async () => {
+    if (!editName ) {
+      toast.error("Please fill in all fields.");
+      return;
+    }
+    try {
+      await update(dbRef(db, `users/${resolvedParams.dynamicId}`), {
+        username: editName,
+        // email: userData?.email,
+      });
+      toast.success("Profile updated successfully!");
+    } catch (error) {
+      console.error("Error updating profile:", error);
+    }
+  }
+
 
   useEffect(() => {
     setError(null);
@@ -190,13 +208,20 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
                       <input
                         id="name"
                         type="text"
-                        placeholder={userData.email || "Enter your email"}
+                        disabled
+                        placeholder={ "currently not available"}
                         value={editEmail}
                         onChange={(e) => setEditEmail(e.target.value)}
                         className="w-full px-3 py-2 border rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500"
                       />
                     </div>
                   </div>
+                  <button
+                    onClick={() => handleUpdateProfile()}
+                    className="w-full sm:w-auto px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-all duration-200 font-medium dark:bg-blue-600 dark:hover:bg-blue-700"
+                  >
+                    Save Changes
+                  </button>
                 </DialogContent>
               </Dialog>
             ) : userData.email !== user?.email ? (
