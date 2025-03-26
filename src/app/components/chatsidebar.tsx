@@ -1,8 +1,17 @@
 import { useEffect, useState } from 'react';
 import '@/lib/firebase';
-import { getDatabase, ref, child, onValue } from "firebase/database";
+import { getDatabase, ref, child, onValue, update } from "firebase/database";
 import { getAuth, onAuthStateChanged } from "firebase/auth";
+import { User, MessageCircleMore } from 'lucide-react';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuGroup,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import Image from 'next/image';
+import { toast } from 'sonner';
 
 interface User {
     id: string;
@@ -10,11 +19,13 @@ interface User {
     photoURL: string;
     username: string;
     isOnline: boolean;
+    idNumber: number;
 }
 
 export default function ChatSidebar() {
     const [users, setUsers] = useState<User[]>([])
     const [search, setSearch] = useState<string>('')
+    const [currentIdNumber, setCurrentIdNumber] = useState("")
     const filteredUsers = users.filter((user) => user.username.toLowerCase().includes(search.toLowerCase()))
     const auth = getAuth();
 
@@ -28,10 +39,12 @@ export default function ChatSidebar() {
                     email: data[key].email,
                     photoURL: data[key].profile_picture,
                     username: data[key].username,
-                    isOnline: data[key].isOnline
+                    isOnline: data[key].isOnline,
+                    idNumber: data[key].idNumber
+
                 }))
                 setUsers(users)
-          
+
 
             } else {
                 console.log("No data available");
@@ -42,7 +55,19 @@ export default function ChatSidebar() {
     const user = auth.currentUser;
     const RemoveEmail = user?.email?.replace("@gmail.com", "");
 
+    useEffect(() => {
+        const dbRef = ref(getDatabase());
+        onValue(child(dbRef, `users/${RemoveEmail}`), (snapshot) => {
+            if (snapshot.exists()) {
+                const data = snapshot.val()
+                setCurrentIdNumber(data.idNumber)
 
+                console.log(data)
+            } else {
+                console.log("No data available");
+            }
+        });
+    }, []);
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (user) => {
 
@@ -52,6 +77,25 @@ export default function ChatSidebar() {
         });
         return () => unsubscribe();
     }, [auth]);
+
+    const ChatsUsers = (id: string, idNumber: number) => {
+        const db = getDatabase();
+        const totalIdNumber = idNumber + currentIdNumber
+        update(ref(db, `Userschats/${totalIdNumber}`), {
+            idNumber: [idNumber, currentIdNumber]
+        })
+            .then(() => {
+                toast.success("success")
+            })
+            .catch((error) => {
+                toast.error(error)
+            });
+    }
+
+
+    // const RemoveEmailUser = (id: string) =>{
+
+    // }
 
 
     return (
@@ -67,14 +111,31 @@ export default function ChatSidebar() {
                                 <h1 className='text-2xl font-bold text-gray-900 dark:text-gray-100'></h1>
                                 <div className='flex items-center gap-3'>
                                     {user.photoURL ? (
-                                        <div className="relative">
-                                            <Image
-                                                src={user.photoURL}
-                                                alt={`${user.username}'s profile`}
-                                                width={40}
-                                                height={40}
-                                                className="rounded-full aspect-square border-2 border-gray-200 dark:border-gray-700"
-                                            />
+                                        <div className="group relative">
+                                            <DropdownMenu>
+                                                <DropdownMenuTrigger asChild>
+                                                    <Image
+                                                        src={user.photoURL}
+                                                        alt={`${user.username}'s profile`}
+                                                        width={40}
+                                                        height={40}
+                                                        className="rounded-full cursor-pointer aspect-square border-2 border-gray-200 dark:border-gray-700"
+                                                    />
+                                                </DropdownMenuTrigger>
+                                                <DropdownMenuContent className="w-36 text-sm bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+                                                    <DropdownMenuGroup >
+                                                        <DropdownMenuItem className='px-2 py-1.5 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors'>
+                                                            <User />  Profile
+                                                        </DropdownMenuItem>
+                                                        <DropdownMenuItem className='px-2 py-1.5 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors'>
+                                                            <button onClick={() => ChatsUsers(user.id, user.idNumber)} className='cursor-pointer flex gap-2'>
+                                                                <MessageCircleMore /> Message
+                                                            </button>
+                                                        </DropdownMenuItem>
+                                                    </DropdownMenuGroup>
+                                                </DropdownMenuContent>
+                                            </DropdownMenu>
+
                                             {user.isOnline ? (
                                                 <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white dark:border-gray-900"></div>
                                             ) : (
@@ -103,6 +164,6 @@ export default function ChatSidebar() {
                     </div>
                 ))}
             </div>
-        </div>
+        </div >
     );
 }

@@ -79,7 +79,6 @@ export function Login03() {
       });
 
 
-
       safeLocalStorage.setItem('user', JSON.stringify(user))
       toast.success("Signed in successfully with Google!")
     } catch (error) {
@@ -252,8 +251,7 @@ export function Login03() {
                     Google
                   </Button>
                 </div>
-
-                <h1>Gell</h1>
+                
 
                 <div className="text-center">
 
