@@ -253,6 +253,8 @@ export function Login03() {
                   </Button>
                 </div>
 
+                <h1>Gell</h1>
+
                 <div className="text-center">
 
                   <span className="text-sm text-gray-500">Don&apos;t have an account?</span>
