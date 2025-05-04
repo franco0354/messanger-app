@@ -44,8 +44,6 @@ export default function ChatSidebar() {
 
                 }))
                 setUsers(users)
-
-
             } else {
                 console.log("No data available");
             }
@@ -78,7 +76,7 @@ export default function ChatSidebar() {
         return () => unsubscribe();
     }, [auth]);
 
-    const ChatsUsers = (id: string, idNumber: number) => {
+    const ChatsUsers = ( idNumber: number) => {
         const db = getDatabase();
         const totalIdNumber = idNumber + currentIdNumber
         update(ref(db, `Userschats/${totalIdNumber}`), {
@@ -86,16 +84,12 @@ export default function ChatSidebar() {
         })
             .then(() => {
                 toast.success("success")
+                
             })
             .catch((error) => {
                 toast.error(error)
             });
     }
-
-
-    // const RemoveEmailUser = (id: string) =>{
-
-    // }
 
 
     return (
@@ -128,7 +122,7 @@ export default function ChatSidebar() {
                                                             <User />  Profile
                                                         </DropdownMenuItem>
                                                         <DropdownMenuItem className='px-2 py-1.5 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors'>
-                                                            <button onClick={() => ChatsUsers(user.id, user.idNumber)} className='cursor-pointer flex gap-2'>
+                                                            <button onClick={() => ChatsUsers(user.idNumber)} className='cursor-pointer flex gap-2'>
                                                                 <MessageCircleMore /> Message
                                                             </button>
                                                         </DropdownMenuItem>

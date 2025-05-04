@@ -39,22 +39,18 @@ export function Login03() {
 
   const signInWithGoogle = async () => {
     try {
-
-
       setIsLoading(true)
       const provider = new GoogleAuthProvider()
       const result = await signInWithPopup(auth, provider)
       const user = result.user
-
+  
+      console.log(user)
       const Remove_email = user.email?.replace("@gmail.com", "")
       get(child(dbRef, `users/${Remove_email}`)).then((snapshot) => {
         if (snapshot.exists()) {
           const dataVal = snapshot.val()
-          const test = dataVal.username
-          const data = test == Remove_email
-          console.log(data)
-
-          if (test == Remove_email) {
+          const dataUserName = dataVal.username
+          if (dataUserName == Remove_email) {
             console.log("You have an email already")
             update(ref(db, 'users/' + Remove_email), {
               isOnline: true
@@ -63,11 +59,12 @@ export function Login03() {
         } else {
           console.log("No data available");
           update(ref(db, 'users/' + Remove_email), {
-            username: Remove_email,
+            userLink: Remove_email,
             name: user.displayName,
             email: user.email,
             profile_picture: user.photoURL,
             idNumber: idNumber,
+            username: user.displayName,
             isOnline: true
           })
           update(ref(db, 'usersNumber/'), {
