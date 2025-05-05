@@ -9,6 +9,7 @@ import "@/lib/firebase";
 import { useEffect, useState, useRef } from "react";
 import Image from "next/image";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import ReactPlayer from 'react-player';
 
 interface Message {
   id: string;
@@ -218,6 +219,9 @@ export default function ChatBox() {
   };
 
 
+
+
+
   return (
     <div className="flex flex-col h-full">
       {/* Chat Messages */}
@@ -257,15 +261,19 @@ export default function ChatBox() {
 
                     </div>
                   )}
-                   {item.videoUrl && (
-                        <div>
-                          <video width="320" height="240" controls preload="none" poster="https://via.placeholder.com/320x240">
-                            <source src={item.videoUrl} type="video/mp4" />
-                          </video>
-                          
-                          
-                        </div>
-                      )}
+                  {item.videoUrl && (
+                    <div className="w-64 h-64">
+                      <ReactPlayer
+                           url={item.videoUrl}
+                           controls={true}
+                           loop={true}           // Loop
+                           muted={false}         // Start with audio 
+                           pip={true}            // Picture-in-picture
+                           width="100%"
+                           height="100%"
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
               <div className={`flex gap-2 ${item.username === username ? "justify-end mr-14" : "justify-start ml-14"}`}>
