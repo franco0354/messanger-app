@@ -259,7 +259,7 @@ export default function ChatBox() {
                   )}
                    {item.videoUrl && (
                         <div>
-                          <video width="320" height="240" controls preload="none">
+                          <video width="320" height="240" controls preload="none" poster="https://via.placeholder.com/320x240">
                             <source src={item.videoUrl} type="video/mp4" />
                           </video>
                           
