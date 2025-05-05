@@ -49,7 +49,7 @@ export function Login03() {
       get(child(dbRef, `users/${Remove_email}`)).then((snapshot) => {
         if (snapshot.exists()) {
           const dataVal = snapshot.val()
-          const dataUserName = dataVal.username
+          const dataUserName = dataVal.userLink
           if (dataUserName == Remove_email) {
             console.log("You have an email already")
             update(ref(db, 'users/' + Remove_email), {
@@ -60,7 +60,6 @@ export function Login03() {
           console.log("No data available");
           update(ref(db, 'users/' + Remove_email), {
             userLink: Remove_email,
-            name: user.displayName,
             email: user.email,
             profile_picture: user.photoURL,
             idNumber: idNumber,

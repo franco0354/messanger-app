@@ -19,6 +19,7 @@ interface Message {
   displayName?: string;
   imageUrl?: string;
   idNumber?: number;
+  videoUrl?: string;
 }
 
 interface UserData {
@@ -116,6 +117,7 @@ export default function ChatBox() {
           timestamp: (value as Message).timestamp,
           displayName: (value as Message).displayName,
           imageUrl: (value as Message).imageUrl,
+          videoUrl: (value as Message).videoUrl,
           idNumber: (value as Message).idNumber
         }));
         setData(messages);
@@ -134,25 +136,36 @@ export default function ChatBox() {
     }
 
 
-
-
-
     const messageData: Partial<Message> = {
       username,
       photoURL: profile || "",
       timestamp: Date.now(),
+
       displayName: user.displayName || "",
       idNumber: idNumber || 0
     };
 
     try {
       if (file) {
-        // Upload file to Firebase Storage
-        const fileRef = storageRef(storage, `images/${Date.now()}_${file.name}`);
-        await uploadBytes(fileRef, file);
-        const url = await getDownloadURL(fileRef);
-        messageData.imageUrl = url;
-        setFile(null);
+        if (file.name.toLowerCase().endsWith(".mp4")) {
+          //* Upload video 
+          const imageRef = storageRef(storage, `images/${Date.now()}_${file.name}`);
+          await uploadBytes(imageRef, file);
+          const url = await getDownloadURL(imageRef);
+          messageData.videoUrl = url;
+          console.log("File ends with .mp4");
+          console.log("Video URL:", messageData.videoUrl);
+          setFile(null);
+        } else {
+          //* Upload images
+          const imageRef = storageRef(storage, `images/${Date.now()}_${file.name}`);
+          await uploadBytes(imageRef, file);
+          const url = await getDownloadURL(imageRef);
+          messageData.imageUrl = url;
+          setFile(null);
+        }
+
+
       }
 
       if (message.trim()) {
@@ -160,7 +173,7 @@ export default function ChatBox() {
         setMessage("");
       }
 
-      if (messageData.message || messageData.imageUrl) {
+      if (messageData.message || messageData.imageUrl || messageData.videoUrl) {
         await push(ref(db, "messages"), messageData);
         console.log("Message sent successfully!");
       } else {
@@ -232,20 +245,27 @@ export default function ChatBox() {
                   <div className={`mt-2 rounded-full bg-gray-200 dark:bg-gray-700 w-10 h-10 ${item.username === username ? "order-1" : ""}`}></div>
                 )}
                 <div>
-                  {item.message && (
-                    <div className={`rounded-2xl p-4 shadow-sm max-w-xs sm:max-w-md md:max-w-lg lg:max-w-xl ${item.username === username
-                      ? "bg-blue-500 text-white"
-                      : "bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 border border-gray-100 dark:border-gray-700"
-                      }`}>
-                      <p className="break-words text-sm">{item.message}</p>
+                  {item.imageUrl && (
+                    <div className="mt-2 rounded-lg overflow-hidden shadow-lg border-2 border-white dark:border-gray-800">
+                      <Image
+                        src={item.imageUrl}
+                        alt="Uploaded image"
+                        width={200}
+                        height={200}
+                        className="w-full h-auto"
+                      />
 
                     </div>
                   )}
-                  {item.imageUrl && (
-                    <div className="mt-2 rounded-lg overflow-hidden shadow-lg border-2 border-white dark:border-gray-800">
-                      <Image src={item.imageUrl} alt="Uploaded image" width={200} height={200} className="w-full h-auto" />
-                    </div>
-                  )}
+                   {item.videoUrl && (
+                        <div>
+                          <video width="320" height="240" controls preload="none">
+                            <source src={item.videoUrl} type="video/mp4" />
+                          </video>
+                          
+                          
+                        </div>
+                      )}
                 </div>
               </div>
               <div className={`flex gap-2 ${item.username === username ? "justify-end mr-14" : "justify-start ml-14"}`}>

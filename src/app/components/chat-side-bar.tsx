@@ -20,6 +20,7 @@ interface User {
     username: string;
     isOnline: boolean;
     idNumber: number;
+    userLink: string;
 }
 
 export default function ChatSidebar() {
@@ -40,8 +41,8 @@ export default function ChatSidebar() {
                     photoURL: data[key].profile_picture,
                     username: data[key].username,
                     isOnline: data[key].isOnline,
-                    idNumber: data[key].idNumber
-
+                    idNumber: data[key].idNumber,
+                    userLink: data[key].userLink
                 }))
                 setUsers(users)
             } else {
@@ -76,7 +77,7 @@ export default function ChatSidebar() {
         return () => unsubscribe();
     }, [auth]);
 
-    const ChatsUsers = ( idNumber: number) => {
+    const ChatsUsers = (idNumber: number) => {
         const db = getDatabase();
         const totalIdNumber = idNumber + currentIdNumber
         update(ref(db, `Userschats/${totalIdNumber}`), {
@@ -84,7 +85,7 @@ export default function ChatSidebar() {
         })
             .then(() => {
                 toast.success("success")
-                
+
             })
             .catch((error) => {
                 toast.error(error)
@@ -119,7 +120,7 @@ export default function ChatSidebar() {
                                                 <DropdownMenuContent className="w-36 text-sm bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
                                                     <DropdownMenuGroup >
                                                         <DropdownMenuItem className='px-2 py-1.5 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors'>
-                                                            <User />  Profile
+                                                            <a href={`${user.userLink}`}><User /> Profile</a>
                                                         </DropdownMenuItem>
                                                         <DropdownMenuItem className='px-2 py-1.5 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors'>
                                                             <button onClick={() => ChatsUsers(user.idNumber)} className='cursor-pointer flex gap-2'>
@@ -150,7 +151,12 @@ export default function ChatSidebar() {
 
                                     <div className='flex flex-col'>
                                         <p className='text-sm font-medium text-gray-900 dark:text-gray-100'>{user.username}</p>
-                                        <p className='text-xs text-gray-500 dark:text-gray-400'>{user.email}</p>
+                                        {user.isOnline ? (
+                                            <p className='text-xs text-green-500'>Online</p>
+                                        ) : (
+                                            <p className='text-xs text-gray-500 dark:text-gray-400'>Offline</p>
+                                        )}
+
                                     </div>
                                 </div>
                             </div>

@@ -1,8 +1,8 @@
 "use client"
 import { getAuth, onAuthStateChanged, User } from "firebase/auth";
 import '@/lib/firebase'
-import ChatSidebar from "./components/chatsidebar";
-import ChatBox from "./components/chatbox";
+import ChatSidebar from "./components/chat-side-bar";
+import ChatBox from "./components/chat-box";
 import { Login03 } from "./components/login-03";
 import { useEffect, useState } from "react";
 import { safeLocalStorage } from "@/lib/utils";
@@ -13,7 +13,6 @@ export default function Home() {
   const auth = getAuth();
   useEffect(() => {
     setIsClient(true);
-    // Get initial theme from localStorage
   }, []);
 
   useEffect(() => {

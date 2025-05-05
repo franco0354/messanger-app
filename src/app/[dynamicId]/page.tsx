@@ -31,7 +31,6 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
   const [user, setUser] = useState<User | null>(null);
   const [addFriend, setAddFriend] = useState(false);
   const [editName, setEditName] = useState("");
-  const [editEmail, setEditEmail] = useState("");
   const [url] = useState<string | null>(null);
   const db = getDatabase();
   const auth = getAuth();
@@ -57,7 +56,6 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
     try {
       await update(dbRef(db, `users/${resolvedParams.dynamicId}`), {
         username: editName,
-        // email: userData?.email,
       });
       toast.success("Profile updated successfully!");
     } catch (error) {
@@ -166,7 +164,7 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
                 {userData.username || 'Anonymous User'}
               </h2>
-              <p className="text-gray-600 dark:text-gray-300">{userData.email || 'Not provided'}</p>
+              <p className="text-gray-600 dark:text-gray-300">Rank: The feature is currently being developed.</p>
             </div>
           </div>
 
@@ -198,20 +196,6 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
                         placeholder={userData.username || "Enter your username"}
                         value={editName}
                         onChange={(e) => setEditName(e.target.value)}
-                        className="w-full px-3 py-2 border rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <label htmlFor="name" className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                        Email
-                      </label>
-                      <input
-                        id="name"
-                        type="text"
-                        disabled
-                        placeholder={ "currently not available"}
-                        value={editEmail}
-                        onChange={(e) => setEditEmail(e.target.value)}
                         className="w-full px-3 py-2 border rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500"
                       />
                     </div>

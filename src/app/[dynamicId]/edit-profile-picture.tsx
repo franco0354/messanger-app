@@ -106,6 +106,8 @@ export default function EditProfilePicture() {  // Fixed component name
                         )}
                     </div>
                 }
+
+                
                 <Button
                     onClick={handleUpdateProfile}
                     className="w-full px-4 py-2 mt-4 cursor-pointer bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-all duration-200 font-medium dark:bg-blue-600 dark:hover:bg-blue-700"
