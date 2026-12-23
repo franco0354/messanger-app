@@ -50,14 +50,39 @@ export default function EditProfilePicture() {
     }
     if (!user) return;
 
+    const ALLOWED_AVATAR_TYPES = new Set([
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "image/gif",
+    ]);
+    const MAX_AVATAR_BYTES = 5 * 1024 * 1024; // 5 MB
+
+    if (!ALLOWED_AVATAR_TYPES.has(editProfilePicture.type)) {
+      toast.error("Please upload a JPG, PNG, WebP, or GIF image");
+      return;
+    }
+    if (editProfilePicture.size <= 0 || editProfilePicture.size > MAX_AVATAR_BYTES) {
+      toast.error("Profile picture must be under 5 MB");
+      return;
+    }
+
     setLoading(true);
     try {
-      const safeName = editProfilePicture.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const safeName =
+        editProfilePicture.name
+          .replace(/\.\.+/g, ".")
+          .replace(/[^a-zA-Z0-9._-]/g, "_")
+          .replace(/^[._]+/, "")
+          .slice(0, 80) || "avatar.png";
       const filePath = `${user.id}/avatar_${Date.now()}_${safeName}`;
 
       const { error: uploadError } = await supabase.storage
         .from("media")
-        .upload(filePath, editProfilePicture, { upsert: true });
+        .upload(filePath, editProfilePicture, {
+          contentType: editProfilePicture.type,
+          upsert: true,
+        });
 
       if (uploadError) {
         toast.error(`Failed to upload picture: ${uploadError.message}`);

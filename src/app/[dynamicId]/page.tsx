@@ -53,7 +53,7 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
     const fetchProfile = async () => {
       const { data, error: fetchError } = await supabase
         .from("profiles")
-        .select("*")
+        .select("id, id_number, user_link, username, profile_picture, is_online")
         .eq("user_link", resolvedParams.dynamicId)
         .maybeSingle();
 

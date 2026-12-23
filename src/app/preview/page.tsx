@@ -512,7 +512,7 @@ export default function MessengerPreviewPage() {
       (c) =>
         !q ||
         c.username.toLowerCase().includes(q) ||
-        c.email.toLowerCase().includes(q)
+        c.user_link.toLowerCase().includes(q)
     ).sort((a, b) => a.username.localeCompare(b.username));
   }, [contactSearch]);
 
@@ -639,7 +639,7 @@ export default function MessengerPreviewPage() {
                     {contact.username}
                   </p>
                   <p className="text-[12px] text-ink-secondary truncate">
-                    {contact.email}
+                    @{contact.user_link}
                   </p>
                 </div>
               </button>

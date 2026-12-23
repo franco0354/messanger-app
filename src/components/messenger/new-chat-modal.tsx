@@ -210,7 +210,7 @@ export function NewChatModal({
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search people by name or email..."
+            placeholder="Search people by name or handle..."
             className="pl-9"
             aria-label="Search users"
           />
@@ -267,7 +267,7 @@ export function NewChatModal({
                         {u.username}
                       </p>
                       <p className="text-xs text-slate-500 truncate">
-                        {u.email}
+                        {u.user_link ? `@${u.user_link}` : ""}
                       </p>
                     </div>
                   </div>

@@ -55,7 +55,6 @@ export async function GET(_request: NextRequest, { params }: RouteParams) {
       is_archived,
       profiles:user_id (
         username,
-        email,
         user_link,
         profile_picture,
         is_online
@@ -78,7 +77,6 @@ export async function GET(_request: NextRequest, { params }: RouteParams) {
       role: p.role,
       last_read_at: p.last_read_at,
       username: prof?.username ?? "Unknown",
-      email: prof?.email ?? "",
       user_link: prof?.user_link ?? "",
       profile_picture: prof?.profile_picture ?? null,
       is_online: Boolean(prof?.is_online),

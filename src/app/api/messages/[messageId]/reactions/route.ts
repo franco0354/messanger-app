@@ -4,6 +4,7 @@ import {
   requireParticipant,
 } from "@/lib/messenger/server-helpers";
 import { reactionSchema, uuidSchema } from "@/lib/messenger/validation";
+import { checkRateLimit } from "@/lib/messenger/rate-limit";
 
 interface RouteParams {
   params: Promise<{ messageId: string }>;
@@ -34,6 +35,17 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
   }
 
   const { supabase, user } = auth.ctx;
+
+  const rate = checkRateLimit(`reaction:${user.id}`, 60, 10_000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Too many reactions. Please slow down." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(rate.retryAfterSeconds) },
+      }
+    );
+  }
 
   const { data: msg } = await supabase
     .from("messages")

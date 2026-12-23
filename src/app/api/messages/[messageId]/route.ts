@@ -4,6 +4,7 @@ import {
   requireParticipant,
 } from "@/lib/messenger/server-helpers";
 import { editMessageSchema, uuidSchema } from "@/lib/messenger/validation";
+import { checkRateLimit } from "@/lib/messenger/rate-limit";
 
 interface RouteParams {
   params: Promise<{ messageId: string }>;
@@ -34,6 +35,17 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
   }
 
   const { supabase, user } = auth.ctx;
+
+  const rate = checkRateLimit(`msg-mut:${user.id}`, 30, 10_000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Too many requests. Please slow down." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(rate.retryAfterSeconds) },
+      }
+    );
+  }
 
   const { data: existing, error: fetchError } = await supabase
     .from("messages")
@@ -93,6 +105,17 @@ export async function DELETE(_request: NextRequest, { params }: RouteParams) {
   }
 
   const { supabase, user } = auth.ctx;
+
+  const rate = checkRateLimit(`msg-mut:${user.id}`, 30, 10_000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Too many requests. Please slow down." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(rate.retryAfterSeconds) },
+      }
+    );
+  }
 
   const { data: existing, error: fetchError } = await supabase
     .from("messages")

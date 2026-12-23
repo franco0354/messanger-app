@@ -697,7 +697,7 @@ export function ChatScreenView({
                           {member.user_id === currentUserId ? " (You)" : ""}
                         </p>
                         <p className="text-[12px] text-ink-secondary truncate">
-                          {member.email}
+                          {member.user_link ? `@${member.user_link}` : ""}
                         </p>
                       </div>
                     </div>

@@ -35,7 +35,22 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  return NextResponse.json({ conversations: data ?? [] });
+  // Defensively strip private participant emails from RPC payload
+  const sanitized = (Array.isArray(data) ? data : []).map((conv) => {
+    if (!conv || !Array.isArray(conv.participants)) return conv;
+    return {
+      ...conv,
+      participants: conv.participants.map(
+        (p: Record<string, unknown>) => {
+          const { email: _omitted, ...publicFields } = p;
+          void _omitted;
+          return publicFields;
+        }
+      ),
+    };
+  });
+
+  return NextResponse.json({ conversations: sanitized });
 }
 
 export async function POST(request: NextRequest) {
@@ -85,7 +100,7 @@ export async function POST(request: NextRequest) {
 
     if (error || !conversationId) {
       return NextResponse.json(
-        { error: error?.message || "Failed to start conversation" },
+        { error: "Failed to start conversation" },
         { status: 400 }
       );
     }
@@ -114,7 +129,7 @@ export async function POST(request: NextRequest) {
 
   if (error || !conversationId) {
     return NextResponse.json(
-      { error: error?.message || "Failed to create group chat" },
+      { error: "Failed to create group chat" },
       { status: 400 }
     );
   }

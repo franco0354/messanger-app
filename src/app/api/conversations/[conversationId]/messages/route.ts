@@ -295,9 +295,16 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
     };
   }
 
-  // Validate attachment storage_paths belong to this conversation & user
+  // Validate attachment storage_paths belong to this conversation & user and block traversal
+  const expectedPrefix = `${conversationId}/${user.id}/`;
   for (const att of attachments) {
-    if (!att.storage_path.startsWith(`${conversationId}/${user.id}/`)) {
+    if (
+      !att.storage_path.startsWith(expectedPrefix) ||
+      att.storage_path.includes("..") ||
+      att.storage_path.includes("\\") ||
+      att.storage_path.includes("\0") ||
+      att.storage_path.includes("//")
+    ) {
       return NextResponse.json(
         { error: "Invalid attachment path for this conversation" },
         { status: 403 }

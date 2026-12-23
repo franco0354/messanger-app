@@ -6,7 +6,7 @@ export interface Profile {
   id: string;
   id_number: number;
   user_link: string;
-  email: string;
+  email?: string;
   username: string;
   profile_picture: string | null;
   is_online: boolean;

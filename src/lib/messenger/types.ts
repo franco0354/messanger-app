@@ -14,7 +14,7 @@ export interface ParticipantProfile {
   role: ParticipantRole;
   last_read_at: string | null;
   username: string;
-  email: string;
+  email?: string;
   user_link: string;
   profile_picture: string | null;
   is_online: boolean;
@@ -121,7 +121,7 @@ export interface TypingUser {
 export interface SearchUserResult {
   id: string;
   username: string;
-  email: string;
+  email?: string;
   user_link: string;
   profile_picture: string | null;
   is_online: boolean;
