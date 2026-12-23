@@ -1,18 +1,22 @@
 "use client";
+
 import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
-import Image from "next/image";
 import Link from "next/link";
+import {
+  LogOut,
+  MessageCircleMore,
+  Monitor,
+  Moon,
+  Sun,
+  User as UserIcon,
+} from "lucide-react";
 import { supabase, type Profile } from "@/lib/supabase";
 import { useUnread } from "@/context/unread-context";
 import { useTheme } from "@/context/theme-context";
-import {
-  LogOut,
-  User as UserIcon,
-  Moon,
-  Sun,
-  MessageCircleMore,
-} from "lucide-react";
+import { APP_META } from "@/lib/design-tokens";
+import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,13 +28,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Login03 } from "./login-03";
 import { BrandMark } from "./brand-mark";
-import { APP_META } from "@/lib/design-tokens";
 
 export default function Nav() {
   const [user, setUser] = useState<User | null>(null);
   const [isClient, setIsClient] = useState(false);
-  const { resolvedTheme, setPreference } = useTheme();
-  const mode = resolvedTheme;
+  const { preference, cycleTheme } = useTheme();
   const [profile, setProfile] = useState<Profile | null>(null);
   const { totalUnread } = useUnread();
 
@@ -48,8 +50,7 @@ export default function Nav() {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      const currentUser = session?.user ?? null;
-      setUser(currentUser);
+      setUser(session?.user ?? null);
     });
 
     return () => subscription.unsubscribe();
@@ -64,7 +65,7 @@ export default function Nav() {
     const fetchProfile = async () => {
       const { data } = await supabase
         .from("profiles")
-        .select("*")
+        .select("id, id_number, user_link, username, profile_picture, is_online")
         .eq("id", user.id)
         .single();
       if (data) {
@@ -95,10 +96,6 @@ export default function Nav() {
     };
   }, [user]);
 
-  const toggleMode = () => {
-    setPreference(mode === "light" ? "dark" : "light");
-  };
-
   const logOut = async () => {
     if (user) {
       await supabase
@@ -114,118 +111,129 @@ export default function Nav() {
     setUser(null);
   };
 
-  if (!isClient) {
-    return null;
-  }
-
-  if (!user) {
-    return <Login03 />;
-  }
+  if (!isClient) return null;
+  if (!user) return <Login03 />;
 
   const profileSlug = profile?.user_link || user.email?.split("@")[0] || "";
+  const displayName = profile?.username || profileSlug || "Account";
 
   return (
-    <div className={`${mode === "dark" ? "dark" : ""}`}>
-      <div className="flex flex-col h-full">
-        <div className="flex justify-between items-center px-6 py-3 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 shadow-sm">
-          <Link href="/messages" className="flex items-center gap-2.5 group">
-            <div className="relative">
-              <BrandMark size="sm" />
-              {totalUnread > 0 ? (
-                <span
-                  aria-label={`${totalUnread} unread messages`}
-                  className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-brand text-brand-foreground text-[10px] font-semibold flex items-center justify-center ring-2 ring-surface"
-                >
-                  {totalUnread > 99 ? "99+" : totalUnread}
-                </span>
-              ) : null}
-            </div>
-            <h1 className="text-[18px] font-semibold tracking-[-0.015em] text-ink-primary">
-              {APP_META.name}
-            </h1>
-          </Link>
-          <div className="flex items-center gap-3">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                {profile?.profile_picture ? (
-                  <div className="relative">
-                    <Image
-                      src={profile.profile_picture}
-                      alt="user profile"
-                      width={40}
-                      height={40}
-                      className="rounded-full aspect-square cursor-pointer border-2 border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-400 transition-colors"
-                    />
-                    <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white dark:border-gray-900"></div>
-                  </div>
-                ) : (
-                  <div className="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-700 cursor-pointer border-2 border-gray-300 dark:border-gray-600 hover:border-blue-500 dark:hover:border-blue-400 transition-colors"></div>
-                )}
-              </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-56 mt-2 p-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
-                <DropdownMenuLabel className="px-2 py-1.5">
-                  <p className="font-medium text-gray-900 dark:text-gray-100">
-                    {profile?.username || profileSlug}
-                  </p>
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator className="my-1 border-gray-200 dark:border-gray-700" />
-                <DropdownMenuGroup>
-                  {profileSlug ? (
-                    <Link href={`/${profileSlug}`}>
-                      <DropdownMenuItem className="px-2 py-1.5 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
-                        <UserIcon className="mr-2 h-4 w-4 text-gray-500 dark:text-gray-400" />
-                        <span className="text-gray-700 dark:text-gray-300">Profile</span>
-                      </DropdownMenuItem>
-                    </Link>
-                  ) : (
-                    <DropdownMenuItem className="px-2 py-1.5 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
-                      <UserIcon className="mr-2 h-4 w-4 text-gray-500 dark:text-gray-400" />
-                      <span className="text-gray-700 dark:text-gray-300">Profile</span>
-                    </DropdownMenuItem>
-                  )}
-                  <Link href="/messages">
-                    <DropdownMenuItem className="px-2 py-1.5 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors flex items-center justify-between">
-                      <span className="flex items-center">
-                        <MessageCircleMore className="mr-2 h-4 w-4 text-gray-500 dark:text-gray-400" />
-                        <span className="text-gray-700 dark:text-gray-300">Messages</span>
-                      </span>
-                      {totalUnread > 0 && (
-                        <span className="ml-2 px-1.5 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-semibold">
-                          {totalUnread > 99 ? "99+" : totalUnread}
-                        </span>
-                      )}
-                    </DropdownMenuItem>
-                  </Link>
-                  <DropdownMenuItem
-                    onClick={toggleMode}
-                    className="px-2 py-1.5 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
-                  >
-                    {mode === "light" ? (
-                      <>
-                        <Moon className="mr-2 h-4 w-4 text-gray-500 dark:text-gray-400" />
-                        <span className="text-gray-700 dark:text-gray-300">Dark Mode</span>
-                      </>
-                    ) : (
-                      <>
-                        <Sun className="mr-2 h-4 w-4 text-amber-500" />
-                        <span className="text-gray-700 dark:text-gray-300">Light Mode</span>
-                      </>
-                    )}
-                  </DropdownMenuItem>
-                </DropdownMenuGroup>
-                <DropdownMenuSeparator className="my-1 border-gray-200 dark:border-gray-700" />
-                <DropdownMenuItem
-                  onClick={logOut}
-                  className="px-2 py-1.5 cursor-pointer hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
-                >
-                  <LogOut className="mr-2 h-4 w-4 text-red-500 dark:text-red-400" />
-                  <span className="text-red-600 dark:text-red-400">Log out</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+    <header className="sticky top-0 z-20 glass-surface border-b border-hairline">
+      <div className="max-w-5xl mx-auto flex justify-between items-center px-4 sm:px-6 h-16">
+        <Link href="/messages" className="flex items-center gap-2.5 group">
+          <div className="relative">
+            <BrandMark size="sm" />
+            {totalUnread > 0 ? (
+              <span
+                aria-label={`${totalUnread} unread messages`}
+                className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-brand text-brand-foreground text-[10px] font-semibold flex items-center justify-center ring-2 ring-surface"
+              >
+                {totalUnread > 99 ? "99+" : totalUnread}
+              </span>
+            ) : null}
           </div>
+          <span className="text-[16px] font-semibold tracking-[-0.015em] text-ink-primary">
+            {APP_META.name}
+          </span>
+        </Link>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={cycleTheme}
+            aria-label={`Theme: ${preference}`}
+            className="flex h-10 w-10 items-center justify-center rounded-full text-ink-secondary hover:text-ink-primary hover:bg-surface-subtle transition-colors cursor-pointer"
+          >
+            {preference === "system" ? (
+              <Monitor className="w-[18px] h-[18px]" strokeWidth={1.5} />
+            ) : preference === "dark" ? (
+              <Moon className="w-[18px] h-[18px]" strokeWidth={1.5} />
+            ) : (
+              <Sun className="w-[18px] h-[18px]" strokeWidth={1.5} />
+            )}
+          </button>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                aria-label="Account menu"
+                className="flex h-10 w-10 items-center justify-center rounded-full hover:ring-2 hover:ring-brand/30 transition-all cursor-pointer"
+              >
+                <Avatar
+                  src={profile?.profile_picture}
+                  name={displayName}
+                  size="sm"
+                  isOnline
+                  showPresence
+                />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="end"
+              className="w-52 p-1.5 bg-surface border border-hairline shadow-float rounded-[12px]"
+            >
+              <DropdownMenuLabel className="px-2.5 py-2">
+                <p className="text-[14px] font-semibold text-ink-primary truncate">
+                  {displayName}
+                </p>
+                {profileSlug ? (
+                  <p className="text-[12px] font-normal text-ink-secondary truncate mt-0.5">
+                    @{profileSlug}
+                  </p>
+                ) : null}
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator className="my-1 bg-hairline" />
+              <DropdownMenuGroup>
+                {profileSlug ? (
+                  <DropdownMenuItem
+                    asChild
+                    className="cursor-pointer rounded-[8px] px-2.5 py-2 text-[14px]"
+                  >
+                    <Link href={`/${profileSlug}`}>
+                      <UserIcon
+                        className="mr-2.5 h-4 w-4 text-ink-secondary"
+                        strokeWidth={1.5}
+                      />
+                      Profile &amp; Settings
+                    </Link>
+                  </DropdownMenuItem>
+                ) : null}
+                <DropdownMenuItem
+                  asChild
+                  className="cursor-pointer rounded-[8px] px-2.5 py-2 text-[14px]"
+                >
+                  <Link
+                    href="/messages"
+                    className="flex items-center justify-between w-full"
+                  >
+                    <span className="flex items-center">
+                      <MessageCircleMore
+                        className="mr-2.5 h-4 w-4 text-ink-secondary"
+                        strokeWidth={1.5}
+                      />
+                      Messages
+                    </span>
+                    {totalUnread > 0 ? (
+                      <Badge variant="accent">
+                        {totalUnread > 99 ? "99+" : totalUnread}
+                      </Badge>
+                    ) : null}
+                  </Link>
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+              <DropdownMenuSeparator className="my-1 bg-hairline" />
+              <DropdownMenuItem
+                onClick={logOut}
+                className="cursor-pointer rounded-[8px] px-2.5 py-2 text-[14px] text-danger focus:text-danger focus:bg-danger-soft"
+              >
+                <LogOut className="mr-2.5 h-4 w-4" strokeWidth={1.5} />
+                Sign out
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
-    </div>
+    </header>
   );
 }

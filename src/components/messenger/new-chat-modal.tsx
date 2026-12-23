@@ -1,19 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Loader2, Search, UserPlus, Users, X } from "lucide-react";
 import { toast } from "sonner";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Avatar } from "@/components/ui/avatar";
 import type { SearchUserResult } from "@/lib/messenger/types";
+import { cn } from "@/lib/utils";
 
 interface NewChatModalProps {
   open: boolean;
@@ -58,14 +54,27 @@ export function NewChatModal({
           setUsers(data.users ?? []);
         }
       } catch {
-        // ignore
+        // ignore transient network errors
       } finally {
         setIsSearching(false);
       }
-    }, 250);
+    }, 220);
 
     return () => clearTimeout(timer);
   }, [open, query]);
+
+  // Group contacts alphabetically by first character
+  const groupedUsers = useMemo(() => {
+    const groups = new Map<string, SearchUserResult[]>();
+    for (const u of users) {
+      const first = (u.username.trim()[0] || "#").toUpperCase();
+      const key = /[A-Z]/.test(first) ? first : "#";
+      const list = groups.get(key) ?? [];
+      list.push(u);
+      groups.set(key, list);
+    }
+    return Array.from(groups.entries()).sort(([a], [b]) => a.localeCompare(b));
+  }, [users]);
 
   const startDirectMessage = async (targetUserId: string) => {
     setIsSubmitting(true);
@@ -135,46 +144,57 @@ export function NewChatModal({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-        <DialogHeader>
-          <DialogTitle>New Conversation</DialogTitle>
-          <DialogDescription>
-            Start a direct message or create a group chat.
-          </DialogDescription>
-        </DialogHeader>
-
-        {/* Mode toggle */}
-        <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+    <BottomSheet
+      open={open}
+      onClose={() => onOpenChange(false)}
+      title="New message"
+      description="Start a direct chat or create a group"
+    >
+      <div className="space-y-4">
+        {/* Segmented DM / Group Switcher */}
+        <div
+          role="tablist"
+          aria-label="Conversation type"
+          className="relative grid grid-cols-2 p-1 rounded-full bg-surface-subtle border border-hairline"
+        >
+          <span
+            aria-hidden="true"
+            className={cn(
+              "absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-full bg-surface shadow-subtle transition-transform duration-200 ease-out",
+              mode === "group" ? "translate-x-[calc(100%+4px)]" : "translate-x-0"
+            )}
+          />
           <button
             type="button"
+            role="tab"
+            aria-selected={mode === "dm"}
             onClick={() => setMode("dm")}
-            className={`flex items-center justify-center gap-2 py-1.5 text-xs font-medium rounded-lg transition-colors ${
-              mode === "dm"
-                ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs"
-                : "text-slate-600 dark:text-slate-400"
-            }`}
+            className={cn(
+              "relative z-10 flex items-center justify-center gap-1.5 h-9 rounded-full text-[13px] font-semibold transition-colors cursor-pointer",
+              mode === "dm" ? "text-ink-primary" : "text-ink-secondary"
+            )}
           >
-            <UserPlus className="w-3.5 h-3.5" />
-            Direct Message
+            <UserPlus className="w-3.5 h-3.5" strokeWidth={1.5} />
+            Direct
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={mode === "group"}
             onClick={() => setMode("group")}
-            className={`flex items-center justify-center gap-2 py-1.5 text-xs font-medium rounded-lg transition-colors ${
-              mode === "group"
-                ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs"
-                : "text-slate-600 dark:text-slate-400"
-            }`}
+            className={cn(
+              "relative z-10 flex items-center justify-center gap-1.5 h-9 rounded-full text-[13px] font-semibold transition-colors cursor-pointer",
+              mode === "group" ? "text-ink-primary" : "text-ink-secondary"
+            )}
           >
-            <Users className="w-3.5 h-3.5" />
-            Group Chat
+            <Users className="w-3.5 h-3.5" strokeWidth={1.5} />
+            Group
           </button>
         </div>
 
-        {/* Group name input */}
-        {mode === "group" && (
-          <div className="space-y-2">
+        {/* Group name + selected pills */}
+        {mode === "group" ? (
+          <div className="space-y-2.5">
             <Input
               value={groupName}
               onChange={(e) => setGroupName(e.target.value)}
@@ -182,129 +202,138 @@ export function NewChatModal({
               maxLength={80}
               aria-label="Group name"
             />
-            {selectedUsers.length > 0 && (
+            {selectedUsers.length > 0 ? (
               <div className="flex flex-wrap gap-1.5">
                 {selectedUsers.map((u) => (
                   <span
                     key={u.id}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800"
+                    className="inline-flex items-center gap-1 px-2.5 h-7 rounded-full text-[12px] font-semibold bg-brand-soft text-brand-text"
                   >
                     {u.username}
                     <button
                       type="button"
                       aria-label={`Remove ${u.username}`}
                       onClick={() => toggleGroupMember(u)}
+                      className="hover:opacity-75 cursor-pointer"
                     >
-                      <X className="w-3 h-3" />
+                      <X className="w-3 h-3" strokeWidth={1.75} />
                     </button>
                   </span>
                 ))}
               </div>
-            )}
+            ) : null}
           </div>
-        )}
+        ) : null}
 
-        {/* User search input */}
-        <div className="relative">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <Input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search people by name or handle..."
-            className="pl-9"
-            aria-label="Search users"
-          />
-        </div>
+        {/* Sticky Pill Search */}
+        <Input
+          shape="pill"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onClear={() => setQuery("")}
+          placeholder="Search people by name or handle"
+          aria-label="Search users"
+          leadingIcon={<Search className="w-4 h-4" strokeWidth={1.5} />}
+        />
 
-        {/* Results */}
-        <div className="max-h-64 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 -mx-2 px-2">
+        {/* Alphabetical Contact List */}
+        <div className="max-h-64 overflow-y-auto calm-scroll -mx-1 px-1 space-y-3">
           {isSearching ? (
-            <div className="py-8 flex items-center justify-center text-slate-400">
-              <Loader2 className="w-5 h-5 animate-spin" />
+            <div className="py-6 space-y-2.5">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="flex items-center gap-3 px-2 py-1.5">
+                  <div className="w-9 h-9 rounded-full skeleton-shimmer shrink-0" />
+                  <div className="flex-1 space-y-1.5">
+                    <div className="h-3.5 w-28 rounded-full skeleton-shimmer" />
+                    <div className="h-2.5 w-20 rounded-full skeleton-shimmer" />
+                  </div>
+                </div>
+              ))}
             </div>
-          ) : users.length === 0 ? (
-            <p className="py-8 text-center text-sm text-slate-500">
-              No users found.
+          ) : groupedUsers.length === 0 ? (
+            <p className="py-8 text-center text-[14px] text-ink-secondary">
+              No people found
             </p>
           ) : (
-            users.map((u) => {
-              const isSelected = selectedUsers.some((s) => s.id === u.id);
-              const online = onlineUserIds.has(u.id);
-              return (
-                <button
-                  key={u.id}
-                  type="button"
-                  disabled={isSubmitting}
-                  onClick={() =>
-                    mode === "dm"
-                      ? startDirectMessage(u.id)
-                      : toggleGroupMember(u)
-                  }
-                  className="w-full flex items-center justify-between gap-3 py-2.5 px-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors text-left"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="relative shrink-0">
-                      {u.profile_picture ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={u.profile_picture}
-                          alt={u.username}
-                          className="w-9 h-9 rounded-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white text-xs font-semibold flex items-center justify-center">
-                          {u.username.slice(0, 2).toUpperCase()}
-                        </div>
-                      )}
-                      <span
-                        className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-slate-900 ${
-                          online ? "bg-emerald-500" : "bg-slate-400"
-                        }`}
-                      />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
-                        {u.username}
-                      </p>
-                      <p className="text-xs text-slate-500 truncate">
-                        {u.user_link ? `@${u.user_link}` : ""}
-                      </p>
-                    </div>
-                  </div>
-
-                  {mode === "group" && (
-                    <div
-                      className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${
-                        isSelected
-                          ? "bg-blue-600 border-blue-600 text-white"
-                          : "border-slate-300 dark:border-slate-600"
-                      }`}
+            groupedUsers.map(([letter, list]) => (
+              <div key={letter} className="space-y-0.5">
+                <p className="px-2 pb-1 text-[12px] font-semibold text-ink-tertiary">
+                  {letter}
+                </p>
+                {list.map((u) => {
+                  const isSelected = selectedUsers.some((s) => s.id === u.id);
+                  const online = onlineUserIds.has(u.id);
+                  return (
+                    <button
+                      key={u.id}
+                      type="button"
+                      disabled={isSubmitting}
+                      onClick={() =>
+                        mode === "dm"
+                          ? startDirectMessage(u.id)
+                          : toggleGroupMember(u)
+                      }
+                      className="w-full flex items-center justify-between gap-3 py-2 px-2 rounded-[12px] hover:bg-surface-subtle transition-colors text-left cursor-pointer disabled:opacity-50"
                     >
-                      {isSelected && <Check className="w-3 h-3" />}
-                    </div>
-                  )}
-                </button>
-              );
-            })
+                      <div className="flex items-center gap-3 min-w-0">
+                        <Avatar
+                          src={u.profile_picture}
+                          name={u.username}
+                          size="sm"
+                          isOnline={online}
+                          showPresence
+                        />
+                        <div className="min-w-0">
+                          <p className="text-[14px] font-semibold text-ink-primary truncate">
+                            {u.username}
+                          </p>
+                          {u.user_link ? (
+                            <p className="text-[12px] text-ink-secondary truncate">
+                              @{u.user_link}
+                            </p>
+                          ) : null}
+                        </div>
+                      </div>
+
+                      {mode === "group" ? (
+                        <div
+                          className={cn(
+                            "w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition-colors",
+                            isSelected
+                              ? "bg-brand border-brand text-brand-foreground"
+                              : "border-hairline-strong"
+                          )}
+                        >
+                          {isSelected ? (
+                            <Check className="w-3 h-3" strokeWidth={2} />
+                          ) : null}
+                        </div>
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+            ))
           )}
         </div>
 
-        {mode === "group" && (
+        {mode === "group" ? (
           <Button
             type="button"
+            variant="primary"
             onClick={createGroup}
             disabled={
               isSubmitting || !groupName.trim() || selectedUsers.length === 0
             }
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+            className="w-full"
           >
             {isSubmitting ? (
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.5} />
             ) : null}
-            Create Group ({selectedUsers.length} selected)
+            Create group ({selectedUsers.length})
           </Button>
-        )}
-      </DialogContent>
-    </Dialog>
+        ) : null}
+      </div>
+    </BottomSheet>
   );
 }
