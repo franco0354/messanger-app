@@ -1,16 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Toaster } from "sonner";
 import { UnreadProvider } from "@/context/unread-context";
 import { ThemeProvider } from "@/context/theme-context";
 import { APP_META } from "@/lib/design-tokens";
 
-// Max 2 weights across the entire app: 400 (Regular) & 600 (Semibold)
-const inter = Inter({
+// Self-hosted Inter variable font (weights 400 & 600 used across the app)
+const inter = localFont({
+  src: "./fonts/inter-latin.woff2",
   variable: "--font-inter",
-  subsets: ["latin"],
-  weight: ["400", "600"],
+  weight: "100 900",
   display: "swap",
 });
 
