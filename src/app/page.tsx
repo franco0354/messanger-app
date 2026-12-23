@@ -1,64 +1,49 @@
-"use client"
-import { getAuth, onAuthStateChanged, User } from "firebase/auth";
-import '@/lib/firebase'
-import ChatSidebar from "./components/chat-side-bar";
-import ChatBox from "./components/chat-box";
-import { Login03 } from "./components/login-03";
+"use client";
+
 import { useEffect, useState } from "react";
-import { safeLocalStorage } from "@/lib/utils";
-import Nav from "./components/navbar";
+import { useRouter } from "next/navigation";
+import type { User } from "@supabase/supabase-js";
+import { supabase } from "@/lib/supabase";
+import { Login03 } from "./components/login-03";
+import { BrandMark } from "./components/brand-mark";
+
 export default function Home() {
+  const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
-  const [isClient, setIsClient] = useState(false);
-  const auth = getAuth();
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
+  const [authReady, setAuthReady] = useState(false);
 
   useEffect(() => {
-    if (!isClient) return;
-
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+    supabase.auth.getUser().then(({ data: { user: currentUser } }) => {
+      setUser(currentUser ?? null);
+      setAuthReady(true);
       if (currentUser) {
-        setUser(currentUser);
-        safeLocalStorage.setItem('user', JSON.stringify(currentUser));
-      } else {
-        setUser(null);
-        safeLocalStorage.removeItem('user');
+        router.replace("/messages");
       }
     });
 
-    // Try to get user from localStorage on mount
-    const savedUser = safeLocalStorage.getItem('user');
-    if (savedUser) {
-      setUser(JSON.parse(savedUser));
-    }
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      const currentUser = session?.user ?? null;
+      setUser(currentUser);
+      setAuthReady(true);
+      if (currentUser) {
+        router.replace("/messages");
+      }
+    });
 
-    return () => unsubscribe();
-  }, [auth, isClient]);
+    return () => subscription.unsubscribe();
+  }, [router]);
 
-  // Don't render anything until we're on the client
-  if (!isClient) {
-    return null;
-  }
-
-  if (!user) {
-    return <Login03 />;
-  }
-  
-  return (
-    <div className="h-screen">
-      <div className="flex flex-col h-full">
-        <Nav />
-        <div className="flex flex-1 overflow-hidden">
-          <div className="w-auto border-r border-gray-200 dark:border-gray-700 overflow-y-auto">
-            <ChatSidebar />
-          </div>
-          <div className="flex-1">
-            <ChatBox />
-          </div>
+  if (!authReady || user) {
+    return (
+      <div className="min-h-dvh flex items-center justify-center bg-canvas">
+        <div className="animate-pulse">
+          <BrandMark size="lg" />
         </div>
       </div>
-    </div>
-  );
+    );
+  }
+
+  return <Login03 />;
 }

@@ -10,8 +10,8 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'https',
-        hostname: 'firebasestorage.googleapis.com',
-        pathname: '/**',
+        hostname: 'zqakraoypgivdgkhmfsh.supabase.co',
+        pathname: '/storage/v1/object/public/**',
       }
     ],
   },

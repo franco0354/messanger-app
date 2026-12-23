@@ -1,9 +1,8 @@
 "use client";
 import { useState, useEffect, use } from "react";
-import { onAuthStateChanged, User, getAuth } from "firebase/auth";
-import { getDatabase, ref as dbRef, child, onValue, push, update} from "firebase/database";
+import type { User } from "@supabase/supabase-js";
 import Image from "next/image";
-import "@/lib/firebase"
+import { supabase, type Profile } from "@/lib/supabase";
 import Nav from "../components/navbar";
 import {
   Dialog,
@@ -12,86 +11,149 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
+} from "@/components/ui/dialog";
 import EditProfilePictures from "./edit-profile-picture";
 import { toast } from "sonner";
 
-interface UserData {
-  email?: string;
-  profile_picture?: string;
-  username?: string;
-  editProfilePicture?: string;
-}
-
 export default function UserProfile({ params }: { params: Promise<{ dynamicId: string }> }) {
   const resolvedParams = use(params);
-  const [userData, setUserData] = useState<UserData | null>(null);
+  const [userData, setUserData] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [user, setUser] = useState<User | null>(null);
-  const [addFriend, setAddFriend] = useState(false);
+  const [isFriend, setIsFriend] = useState(false);
   const [editName, setEditName] = useState("");
-  const [url] = useState<string | null>(null);
-  const db = getDatabase();
-  const auth = getAuth();
-
-  console.log(url)
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setUser(user);
-      if (user == null) {
-
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      const currentUser = session?.user ?? null;
+      setUser(currentUser);
+      if (!currentUser) {
         window.location.replace("/");
       }
     });
-    return () => unsubscribe();
-  }, [auth]);
 
-  const handleUpdateProfile = async () => {
-    if (!editName ) {
-      toast.error("Please fill in all fields.");
-      return;
-    }
-    try {
-      await update(dbRef(db, `users/${resolvedParams.dynamicId}`), {
-        username: editName,
-      });
-      toast.success("Profile updated successfully!");
-    } catch (error) {
-      console.error("Error updating profile:", error);
-    }
-  }
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      const currentUser = session?.user ?? null;
+      setUser(currentUser);
+      if (!currentUser) {
+        window.location.replace("/");
+      }
+    });
 
+    return () => subscription.unsubscribe();
+  }, []);
 
   useEffect(() => {
     setError(null);
     setLoading(true);
-  
-    const db = getDatabase();
-    const userRef = child(dbRef(db), `users/${resolvedParams.dynamicId}`);
-  
-    const unsubscribe = onValue(
-      userRef,
-      (snapshot) => {
-        if (snapshot.exists()) {
-          setUserData(snapshot.val());
-       
-        } else {
-          setUserData(null);
-        }
-        setLoading(false);
-      },
-      (error) => {
-        console.error("Error fetching user data:", error);
-        setError("Failed to load user data. Please try again later.");
-        setLoading(false);
-      }
-    );
-  
-    return () => unsubscribe(); // Limpieza para evitar fugas de memoria
-  }, [resolvedParams.dynamicId, auth]);
 
+    const fetchProfile = async () => {
+      const { data, error: fetchError } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("user_link", resolvedParams.dynamicId)
+        .maybeSingle();
+
+      if (fetchError) {
+        console.error("Error fetching user data:", fetchError);
+        setError("Failed to load user data. Please try again later.");
+      } else {
+        setUserData((data as Profile) || null);
+      }
+      setLoading(false);
+    };
+
+    fetchProfile();
+
+    const channel = supabase
+      .channel(`profile-${resolvedParams.dynamicId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "profiles",
+          filter: `user_link=eq.${resolvedParams.dynamicId}`,
+        },
+        (payload) => {
+          setUserData(payload.new as Profile);
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [resolvedParams.dynamicId]);
+
+  useEffect(() => {
+    if (!user || !userData || user.id === userData.id) return;
+
+    supabase
+      .from("friendships")
+      .select("id")
+      .eq("user_id", user.id)
+      .eq("friend_id", userData.id)
+      .maybeSingle()
+      .then(({ data }) => {
+        setIsFriend(Boolean(data));
+      });
+  }, [user, userData]);
+
+  const handleUpdateProfile = async () => {
+    if (!editName.trim()) {
+      toast.error("Please fill in all fields.");
+      return;
+    }
+    if (!user) return;
+
+    const { error: updateError } = await supabase
+      .from("profiles")
+      .update({ username: editName.trim() })
+      .eq("id", user.id);
+
+    if (updateError) {
+      console.error("Error updating profile:", updateError);
+      toast.error(updateError.message);
+      return;
+    }
+
+    toast.success("Profile updated successfully!");
+  };
+
+  const handleToggleFriend = async () => {
+    if (!user || !userData) return;
+
+    if (isFriend) {
+      const { error: deleteError } = await supabase
+        .from("friendships")
+        .delete()
+        .eq("user_id", user.id)
+        .eq("friend_id", userData.id);
+
+      if (deleteError) {
+        toast.error(deleteError.message);
+        return;
+      }
+      setIsFriend(false);
+      toast.success("Friend removed");
+    } else {
+      const { error: insertError } = await supabase.from("friendships").insert({
+        user_id: user.id,
+        friend_id: userData.id,
+      });
+
+      if (insertError) {
+        toast.error(insertError.message);
+        return;
+      }
+      setIsFriend(true);
+      toast.success("Friend added");
+    }
+  };
 
   if (loading) {
     return (
@@ -128,21 +190,7 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
     );
   }
 
-  const ButtonAddFriend = () => {
-    const name = user?.email
-
-    const Removename = name?.replace("@gmail.com", "")
-    setAddFriend(!addFriend)
-    push(dbRef(db, `users/${Removename}/AddFriends/`), {
-      AddFriend: addFriend
-    })
-      .then(() => {
-        console.log("Data saved successfully!");
-      })
-      .catch((error) => {
-        console.log("The write failed...", error);
-      });
-  }
+  const isOwnProfile = userData.id === user?.id;
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-200">
@@ -151,36 +199,42 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 space-y-6">
           <div className="flex items-center space-x-4">
             <div className="relative">
-              <Image
-                src={userData.profile_picture || ''}
-                alt="Profile"
-                width={80}
-                height={80}
-                className="rounded-full border-2 aspect-square border-slate-200  dark:border-slate-800"
-              />
-              <EditProfilePictures/>
+              {userData.profile_picture ? (
+                <Image
+                  src={userData.profile_picture}
+                  alt="Profile"
+                  width={80}
+                  height={80}
+                  className="rounded-full border-2 aspect-square border-slate-200 dark:border-slate-800"
+                />
+              ) : (
+                <div className="w-20 h-20 rounded-full bg-gray-200 dark:bg-gray-700 border-2 border-slate-200 dark:border-slate-800"></div>
+              )}
+              {isOwnProfile && <EditProfilePictures />}
             </div>
             <div className="space-y-2">
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
-                {userData.username || 'Anonymous User'}
+                {userData.username || "Anonymous User"}
               </h2>
-              <p className="text-gray-600 dark:text-gray-300">Rank: The feature is currently being developed.</p>
+              <p className="text-gray-600 dark:text-gray-300">
+                Rank: The feature is currently being developed.
+              </p>
             </div>
           </div>
 
           <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
-            {userData.email === user?.email ? (
+            {isOwnProfile ? (
               <Dialog>
                 <DialogTrigger asChild>
-                  <button
-                    className="w-full sm:w-auto px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-all duration-200 font-medium dark:bg-blue-600 dark:hover:bg-blue-700"
-                  >
+                  <button className="w-full sm:w-auto px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-all duration-200 font-medium dark:bg-blue-600 dark:hover:bg-blue-700">
                     Edit Profile
                   </button>
                 </DialogTrigger>
                 <DialogContent className="sm:max-w-[425px] bg-white dark:bg-gray-800">
                   <DialogHeader>
-                    <DialogTitle className="text-2xl font-bold text-gray-900 dark:text-white">Edit Profile</DialogTitle>
+                    <DialogTitle className="text-2xl font-bold text-gray-900 dark:text-white">
+                      Edit Profile
+                    </DialogTitle>
                     <DialogDescription className="text-gray-600 dark:text-gray-400">
                       Make changes to your profile here. Click save when you&apos;re done.
                     </DialogDescription>
@@ -201,28 +255,24 @@ export default function UserProfile({ params }: { params: Promise<{ dynamicId: s
                     </div>
                   </div>
                   <button
-                    onClick={() => handleUpdateProfile()}
+                    onClick={handleUpdateProfile}
                     className="w-full sm:w-auto px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-all duration-200 font-medium dark:bg-blue-600 dark:hover:bg-blue-700"
                   >
                     Save Changes
                   </button>
                 </DialogContent>
               </Dialog>
-            ) : userData.email !== user?.email ? (
-              <button
-                onClick={() => ButtonAddFriend()}
-                className={`w-full sm:w-auto px-6 py-3 rounded-lg transition-all duration-200 font-medium
-                  ${addFriend
-                    ? 'bg-red-500 text-white hover:bg-red-600 dark:bg-red-600 dark:hover:bg-red-700'
-                    : 'bg-green-500 text-white hover:bg-green-600 dark:bg-green-600 dark:hover:bg-green-700'
-                  }`}
-              >
-                {addFriend ? 'Remove Friend' : 'Add Friend'}
-              </button>
             ) : (
-              <div className="text-gray-600 dark:text-gray-400">
-                No Friends
-              </div>
+              <button
+                onClick={handleToggleFriend}
+                className={`w-full sm:w-auto px-6 py-3 rounded-lg transition-all duration-200 font-medium ${
+                  isFriend
+                    ? "bg-red-500 text-white hover:bg-red-600 dark:bg-red-600 dark:hover:bg-red-700"
+                    : "bg-green-500 text-white hover:bg-green-600 dark:bg-green-600 dark:hover:bg-green-700"
+                }`}
+              >
+                {isFriend ? "Remove Friend" : "Add Friend"}
+              </button>
             )}
           </div>
         </div>

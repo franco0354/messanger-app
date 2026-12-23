@@ -1,155 +1,229 @@
-import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { getDatabase, ref, update } from "firebase/database"
-import { createUserWithEmailAndPassword, getAuth } from 'firebase/auth';
-import { toast } from 'sonner';
+"use client";
 
-export default function SignUp() {
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
-    const [username, setUsername] = useState('');
-    const [confirmPassword, setConfirmPassword] = useState('');
-    const db = getDatabase()
-    const auth = getAuth()
+import { useState, type FormEvent } from "react";
+import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail, User } from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/lib/supabase";
+import { Button } from "@/components/ui/button";
+import { OAuthButtons } from "./oauth-buttons";
 
-    const SignUpWithEmail = () => {
-        if (password !== confirmPassword) {
-            toast.error("Passwords do not match");
-            return;
-        }
-        if (password.length < 6) {
-            toast.error("Password must be at least 6 characters long");
-            return;
-        }
-        if (username.length < 3) {
-            toast.error("Username must be at least 3 characters long");
-            return;
-        }
-        if (email.length < 3) {
-            toast.error("Email must be at least 3 characters long");
-            return;
-        }
+interface SignUpProps {
+  onSwitchToLogin?: () => void;
+}
 
-        const RemoveEmail = email.replace("@gmail.com", "")
-        update(ref(db, 'users/' + RemoveEmail), {
-            username: username,
-            email: email,
-            displayName: username,
-        })
-            .then(() => {
-                toast.success("Data saved successfully!");
-            })
-            .catch((error) => {
-                toast.error("The write failed...", error);
-            });
-        createUserWithEmailAndPassword(auth, email, password)
-            .then(async (userCredential) => {
-                const user = userCredential.user;
-                toast.success("success to signup");
-                console.log(user);
-            })
-            .catch((error) => {
-                const errorCode = error.code;
-                toast.error("The write failed...", errorCode);
-                const errorMessage = error.message;
-                toast.error("The write failed...", errorMessage);
-                // ..
-            });
+export default function SignUp({ onSwitchToLogin }: SignUpProps) {
+  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    const trimmedName = username.trim();
+    const trimmedEmail = email.trim();
+
+    if (trimmedName.length < 3) {
+      toast.error("Name must be at least 3 characters");
+      return;
+    }
+    if (!trimmedEmail.includes("@")) {
+      toast.error("Please enter a valid email address");
+      return;
+    }
+    if (password.length < 6) {
+      toast.error("Password must be at least 6 characters");
+      return;
+    }
+    if (password !== confirmPassword) {
+      toast.error("Passwords do not match");
+      return;
     }
 
-    const handleSignUp = () => {
-        window.location.reload()
+    try {
+      setIsLoading(true);
+      const { data, error } = await supabase.auth.signUp({
+        email: trimmedEmail,
+        password,
+        options: {
+          data: {
+            username: trimmedName,
+          },
+        },
+      });
+
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
+
+      if (data.session) {
+        toast.success("Account created — welcome!");
+      } else {
+        toast.success("Check your email to confirm your account.");
+        onSwitchToLogin?.();
+      }
+    } catch {
+      toast.error("Failed to create account");
+    } finally {
+      setIsLoading(false);
     }
+  };
 
-    return (
-        <Card className="border-0 shadow-none">
-            <CardHeader className="space-y-3 text-center">
-                <CardTitle className="text-3xl font-bold">Create Account</CardTitle>
-                <CardDescription className="text-base">Join our secure messaging platform</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-                <div className="space-y-4">
-                    <div className="space-y-2">
-                        <Input 
-                            id="username" 
-                            type="text" 
-                            placeholder="Username" 
-                            required 
-                            value={username} 
-                            onChange={(e) => setUsername(e.target.value)}
-                            className="h-11 px-4 transition-all duration-200 focus:ring-2 focus:ring-blue-500"
-                        />
-                    </div>
-                    <div className="space-y-2">
-                        <Input 
-                            id="email" 
-                            type="email" 
-                            placeholder="m@example.com" 
-                            required 
-                            value={email} 
-                            onChange={(e) => setEmail(e.target.value)}
-                            className="h-11 px-4 transition-all duration-200 focus:ring-2 focus:ring-blue-500"
-                        />
-                    </div>
-                    <div className="space-y-2">
-                        <Input 
-                            id="password" 
-                            type="password" 
-                            placeholder="Password" 
-                            required 
-                            value={password} 
-                            onChange={(e) => setPassword(e.target.value)}
-                            className="h-11 px-4 transition-all duration-200 focus:ring-2 focus:ring-blue-500"
-                        />
-                    </div>
-                    <div className="space-y-2">
-                        <Input 
-                            id="confirmPassword" 
-                            type="password" 
-                            placeholder="Confirm Password" 
-                            required 
-                            value={confirmPassword} 
-                            onChange={(e) => setConfirmPassword(e.target.value)}
-                            className="h-11 px-4 transition-all duration-200 focus:ring-2 focus:ring-blue-500"
-                        />
-                    </div>
-                    <Button 
-                        type="submit" 
-                        className="w-full h-11 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 transition-all duration-200"
-                        onClick={SignUpWithEmail}
-                    >
-                        Create Account
-                    </Button>
-                </div>
+  return (
+    <div className="space-y-5 animate-msg-in">
+      <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
+        {/* Display Name */}
+        <div className="space-y-1.5">
+          <label
+            htmlFor="signup-username"
+            className="block text-[12px] leading-[16px] font-semibold text-ink-secondary pl-0.5"
+          >
+            Display name
+          </label>
+          <div className="relative flex items-center">
+            <User
+              className="pointer-events-none absolute left-3.5 w-4 h-4 text-ink-tertiary"
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
+            <input
+              id="signup-username"
+              type="text"
+              autoComplete="name"
+              placeholder="Alex Rivera"
+              required
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              disabled={isLoading}
+              className="flex h-12 w-full rounded-[12px] bg-surface-subtle border border-transparent pl-10 pr-4 text-[16px] text-ink-primary placeholder:text-ink-tertiary transition-[background-color,border-color,box-shadow] duration-150 focus-visible:outline-none focus-visible:bg-surface focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/20 disabled:opacity-50"
+            />
+          </div>
+        </div>
 
-                <div className="space-y-4">
-                    <div className="relative">
-                        <div className="absolute inset-0 flex items-center">
-                            <div className="w-full border-t border-gray-200 dark:border-gray-700"></div>
-                        </div>
-                        <div className="relative flex justify-center text-sm">
-                            <span className="px-2 bg-white dark:bg-zinc-900 text-gray-500">Already registered?</span>
-                        </div>
-                    </div>
+        {/* Email */}
+        <div className="space-y-1.5">
+          <label
+            htmlFor="signup-email"
+            className="block text-[12px] leading-[16px] font-semibold text-ink-secondary pl-0.5"
+          >
+            Email
+          </label>
+          <div className="relative flex items-center">
+            <Mail
+              className="pointer-events-none absolute left-3.5 w-4 h-4 text-ink-tertiary"
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
+            <input
+              id="signup-email"
+              type="email"
+              autoComplete="email"
+              placeholder="name@example.com"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              disabled={isLoading}
+              className="flex h-12 w-full rounded-[12px] bg-surface-subtle border border-transparent pl-10 pr-4 text-[16px] text-ink-primary placeholder:text-ink-tertiary transition-[background-color,border-color,box-shadow] duration-150 focus-visible:outline-none focus-visible:bg-surface focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/20 disabled:opacity-50"
+            />
+          </div>
+        </div>
 
-                    <div className="text-center">
-                        <Button 
-                            variant="link" 
-                            onClick={handleSignUp} 
-                            className="text-blue-600 hover:text-blue-700 font-medium"
-                        >
-                            Sign in to your account
-                        </Button>
-                    </div>
-                </div>
+        {/* Password */}
+        <div className="space-y-1.5">
+          <label
+            htmlFor="signup-password"
+            className="block text-[12px] leading-[16px] font-semibold text-ink-secondary pl-0.5"
+          >
+            Password
+          </label>
+          <div className="relative flex items-center">
+            <Lock
+              className="pointer-events-none absolute left-3.5 w-4 h-4 text-ink-tertiary"
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
+            <input
+              id="signup-password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
+              placeholder="At least 6 characters"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              disabled={isLoading}
+              className="flex h-12 w-full rounded-[12px] bg-surface-subtle border border-transparent pl-10 pr-12 text-[16px] text-ink-primary placeholder:text-ink-tertiary transition-[background-color,border-color,box-shadow] duration-150 focus-visible:outline-none focus-visible:bg-surface focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/20 disabled:opacity-50"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="absolute right-1.5 flex h-9 w-9 items-center justify-center rounded-full text-ink-tertiary hover:text-ink-primary hover:bg-surface-hover transition-colors cursor-pointer"
+            >
+              {showPassword ? (
+                <EyeOff className="w-4 h-4" strokeWidth={1.5} />
+              ) : (
+                <Eye className="w-4 h-4" strokeWidth={1.5} />
+              )}
+            </button>
+          </div>
+        </div>
 
-                <div className="text-xs text-center text-gray-500">
-                    By creating an account, you agree to our Terms of Service and Privacy Policy
-                </div>
-            </CardContent>
-        </Card>
-    );
+        {/* Confirm Password */}
+        <div className="space-y-1.5">
+          <label
+            htmlFor="signup-confirm"
+            className="block text-[12px] leading-[16px] font-semibold text-ink-secondary pl-0.5"
+          >
+            Confirm password
+          </label>
+          <div className="relative flex items-center">
+            <Lock
+              className="pointer-events-none absolute left-3.5 w-4 h-4 text-ink-tertiary"
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
+            <input
+              id="signup-confirm"
+              type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
+              placeholder="Repeat password"
+              required
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              disabled={isLoading}
+              className="flex h-12 w-full rounded-[12px] bg-surface-subtle border border-transparent pl-10 pr-4 text-[16px] text-ink-primary placeholder:text-ink-tertiary transition-[background-color,border-color,box-shadow] duration-150 focus-visible:outline-none focus-visible:bg-surface focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/20 disabled:opacity-50"
+            />
+          </div>
+        </div>
+
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          disabled={isLoading}
+          className="group w-full mt-2"
+        >
+          {isLoading ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.5} />
+              Creating account…
+            </>
+          ) : (
+            <>
+              Create account
+              <ArrowRight
+                className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                strokeWidth={1.75}
+              />
+            </>
+          )}
+        </Button>
+      </form>
+
+      <OAuthButtons mode="signup" disabled={isLoading} />
+    </div>
+  );
 }

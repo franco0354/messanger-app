@@ -1,0 +1,40 @@
+<svg width="512" height="512" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="logoBg" x1="8" y1="4" x2="56" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5E76FF"/>
+      <stop offset="52%" stop-color="#4862FA"/>
+      <stop offset="100%" stop-color="#354EE6"/>
+    </linearGradient>
+    <radialGradient id="topSheen" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(20 12) rotate(55) scale(44 48)">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="bubbleShadow" x="8" y="18" width="42" height="36" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#1A2980" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+
+  <!-- Squircle Icon Tile -->
+  <rect width="64" height="64" rx="16" fill="url(#logoBg)"/>
+  <rect width="64" height="64" rx="16" fill="url(#topSheen)"/>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="15.25" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+
+  <!-- Back Frosted Conversation Layer (Reply / Presence) -->
+  <path
+    d="M30 14.5H43.5C47.9183 14.5 51.5 18.0817 51.5 22.5V27C51.5 31.4183 47.9183 35 43.5 35H42.25V39.15C42.25 40.02 41.22 40.48 40.57 39.9L35.1 35H30C25.5817 35 22 31.4183 22 27V22.5C22 18.0817 25.5817 14.5 30 14.5Z"
+    fill="#FFFFFF"
+    fill-opacity="0.34"
+  />
+
+  <!-- Front Pure White Sculpted Speech Bubble -->
+  <g filter="url(#bubbleShadow)">
+    <path
+      d="M21 22.5H36.5C41.1944 22.5 45 26.3056 45 31V35.5C45 40.1944 41.1944 44 36.5 44H24.6L17.92 49.4C17.24 49.95 16.25 49.47 16.25 48.6V43.35C13.98 41.83 12.5 39.24 12.5 36.3V31C12.5 26.3056 16.3056 22.5 21 22.5Z"
+      fill="#FFFFFF"
+    />
+  </g>
+
+  <!-- Precision Negative-Space Message Rhythm Bars -->
+  <rect x="20.5" y="30" width="16" height="2.75" rx="1.375" fill="#4862FA"/>
+  <rect x="20.5" y="35.25" width="10.5" height="2.75" rx="1.375" fill="#4862FA" fill-opacity="0.55"/>
+</svg>
