@@ -23,7 +23,9 @@ export function OAuthButtons({ mode, disabled = false }: OAuthButtonsProps) {
       setActiveProvider(provider);
 
       const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-      const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+      const supabaseKey =
+        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
       if (supabaseUrl && supabaseKey) {
         try {
           const res = await fetch(`${supabaseUrl}/auth/v1/settings`, {
